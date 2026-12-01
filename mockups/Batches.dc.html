@@ -14,51 +14,110 @@ body{margin:0}
 a{color:#1F5F3A}a:hover{color:#16452A}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-direction:column;overflow:hidden">
+<div style="width:390px;height:1000px;box-sizing:border-box;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-direction:column;overflow:hidden">
   <div style="background:#1F5F3A;color:#FFFFFF;padding:28px 20px 18px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;flex-direction:column;gap:2px">
       <span style="font-size:12px;color:#CFE3D5">[Farm name] · Bongabong</span>
       <span style="font-size:22px;font-weight:700">Houses &amp; batches</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Active batches</span><span style="font-size:18px;font-weight:700">3</span></div>
-      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Birds alive</span><span style="font-size:18px;font-weight:700">14,520</span></div>
-      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Next harvest</span><span style="font-size:18px;font-weight:700">Jan 14</span></div>
+      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Active batches</span><span style="font-size:18px;font-weight:700">{{ activeCount }}</span></div>
+      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Birds alive</span><span style="font-size:18px;font-weight:700">{{ birds }}</span></div>
+      <div style="background:#2E7A4D;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;color:#CFE3D5">Next harvest</span><span style="font-size:18px;font-weight:700">{{ nextHarvest }}</span></div>
     </div>
   </div>
 
   <div style="padding:14px 16px 0;display:flex;flex-direction:column;gap:10px">
-    <a href="Main.dc.html" style="background:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#1A2118">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">House 1 · Batch 08</span><span style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:#F7D8A0;color:#5A3700">Starter</span></div>
-      <div style="height:6px;background:#E6ECE3;border-radius:3px;overflow:hidden"><div style="width:20%;height:6px;background:#1F5F3A"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:#5A6656"><span>Day 9 of 45 · 4,960 birds</span><span>Mortality 0.8%</span></div>
-    </a>
-    <a href="Main.dc.html" style="background:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#1A2118">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">House 2 · Batch 07</span><span style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:#BFDCC8;color:#16452A">Grower</span></div>
-      <div style="height:6px;background:#E6ECE3;border-radius:3px;overflow:hidden"><div style="width:51%;height:6px;background:#1F5F3A"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:#5A6656"><span>Day 23 of 45 · 4,872 birds</span><span>Mortality 2.6%</span></div>
-    </a>
-    <a href="Main.dc.html" style="background:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#1A2118;border:2px solid #F2B544">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">House 3 · Batch 06</span><span style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:#FFF4E0;color:#6B3F00">Harvest in 3 days</span></div>
-      <div style="height:6px;background:#E6ECE3;border-radius:3px;overflow:hidden"><div style="width:93%;height:6px;background:#1F5F3A"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:#5A6656"><span>Day 42 of 45 · 4,688 birds</span><span>Mortality 3.9%</span></div>
-    </a>
-    <div style="background:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed #9AAA95">
-      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">House 4 · Empty</span><span style="font-size:12px;color:#5A6656">Cleaning &amp; rest · ready Dec 5</span></div>
-      <a href="NewBatch.dc.html" style="height:40px;padding:0 14px;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center">Start batch</a>
-    </div>
+    <sc-for list="{{ cards }}" as="h" hint-placeholder-count="4">
+      <div style="{{ h.cardStyle }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700">{{ h.heading }}</span><span style="{{ h.pillStyle }}">{{ h.pill }}</span></div>
+        <sc-if value="{{ h.active }}" hint-placeholder-val="{{ true }}">
+          <div style="height:6px;background:#E6ECE3;border-radius:3px;overflow:hidden"><div style="{{ h.barStyle }}"></div></div>
+        </sc-if>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#5A6656"><span>{{ h.left }}</span><span>{{ h.right }}</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <sc-if value="{{ h.active }}" hint-placeholder-val="{{ true }}">
+            <a href="Main.dc.html" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #1F5F3A;color:#1F5F3A;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center">Open dashboard</a>
+            <button onClick="{{ h.askEnd }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #B3261E;background:#FFFFFF;color:#B3261E;font:600 13px Inter,sans-serif;cursor:pointer">End batch</button>
+          </sc-if>
+          <sc-if value="{{ h.empty }}" hint-placeholder-val="{{ false }}">
+            <a href="NewBatch.dc.html" style="height:40px;padding:0 14px;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center">Start batch</a>
+            <button onClick="{{ h.askRemove }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #B3261E;background:#FFFFFF;color:#B3261E;font:600 13px Inter,sans-serif;cursor:pointer">Remove house</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ h.confirming }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="background:#FDE2DF;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:#8A1F14">{{ h.confirmText }}</span>
+            <div style="display:flex;gap:8px">
+              <button onClick="{{ cancel }}" style="flex:1;height:40px;border-radius:8px;border:1px solid #C9D3C5;background:#FFFFFF;font:600 13px Inter,sans-serif;cursor:pointer">Cancel</button>
+              <button onClick="{{ h.confirm }}" style="flex:1;height:40px;border-radius:8px;border:none;background:#B3261E;color:#FFFFFF;font:600 13px Inter,sans-serif;cursor:pointer">{{ h.confirmBtn }}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <span role="status" style="font-size:12px;font-weight:600;color:#1F5F3A;min-height:16px">{{ msg }}</span>
   </div>
 
   <div style="margin-top:auto;padding:12px 16px 24px;background:#FFFFFF;border-top:1px solid #E1E6DE;display:flex;gap:8px">
-    <button style="flex:1;height:52px;border-radius:12px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 15px Inter,sans-serif">+ Add house</button>
+    <button onClick="{{ addHouse }}" style="flex:1;height:52px;border-radius:12px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 15px Inter,sans-serif;cursor:pointer">+ Add house</button>
     <a href="NewBatch.dc.html" style="flex:2;height:52px;border-radius:12px;background:#1F5F3A;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center">Start a new batch</a>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      confirm: null, msg: '',
+      houses: [
+        { id: 1, batch: 'Batch 08', day: 9, birds: 4960, placed: 5000 },
+        { id: 2, batch: 'Batch 07', day: 23, birds: 4872, placed: 5000 },
+        { id: 3, batch: 'Batch 06', day: 42, birds: 4805, placed: 5000 },
+        { id: 4, batch: null, day: 0, birds: 0, placed: 0, note: 'Cleaning & rest · ready Dec 5' }
+      ]
+    };
+  }
+  phase(d) { return d <= 10 ? 'Booster' : d <= 21 ? 'Starter' : 'Finisher'; }
   renderVals() {
-    return {};
+    const s = this.state;
+    const active = s.houses.filter((h) => h.batch);
+    const today = new Date(2026, 10, 30);
+    const fmt = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const next = active.length ? Math.min(...active.map((h) => 45 - h.day)) : null;
+    return {
+      activeCount: active.length, birds: active.reduce((a, h) => a + h.birds, 0).toLocaleString(),
+      nextHarvest: next === null ? '—' : fmt(new Date(today.getTime() + next * 86400000)),
+      msg: s.msg, cancel: () => this.setState({ confirm: null }),
+      addHouse: () => {
+        const id = s.houses.reduce((m, h) => Math.max(m, h.id), 0) + 1;
+        this.setState({ houses: s.houses.concat([{ id, batch: null, day: 0, birds: 0, placed: 0, note: 'New house · ready for a batch' }]), confirm: null, msg: 'House ' + id + ' added.' });
+      },
+      cards: s.houses.map((h) => {
+        const near = h.batch && h.day >= 40;
+        const conf = s.confirm && s.confirm.id === h.id;
+        return {
+          active: !!h.batch, empty: !h.batch,
+          heading: 'House ' + h.id + (h.batch ? ' · ' + h.batch : ' · Empty'),
+          pill: !h.batch ? 'Ready' : near ? 'Harvest in ' + (45 - h.day) + ' days' : this.phase(h.day),
+          pillStyle: 'flex:none;font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + (!h.batch ? 'background:#EEF2EC;color:#5A6656' : near ? 'background:#FFF4E0;color:#6B3F00' : h.day <= 10 ? 'background:#F7D8A0;color:#5A3700' : 'background:#BFDCC8;color:#16452A'),
+          barStyle: 'height:6px;background:' + (near ? '#9A5B00' : '#1F5F3A') + ';width:' + Math.round((h.day / 45) * 100) + '%',
+          left: h.batch ? 'Day ' + h.day + ' of 45 · ' + h.birds.toLocaleString() + ' birds' : (h.note || 'Empty'),
+          right: h.batch ? 'Mortality ' + (((h.placed - h.birds) / h.placed) * 100).toFixed(1) + '%' : '',
+          cardStyle: 'background:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;' + (!h.batch ? 'border:1px dashed #9AAA95' : near ? 'border:2px solid #F2B544' : ''),
+          askEnd: () => this.setState({ confirm: { id: h.id, kind: 'end' }, msg: '' }),
+          askRemove: () => this.setState({ confirm: { id: h.id, kind: 'remove' }, msg: '' }),
+          confirming: conf,
+          confirmText: conf && s.confirm.kind === 'end' ? 'End ' + h.batch + ' in House ' + h.id + '? Its records are archived and the house becomes empty.' : 'Remove House ' + h.id + ' from the farm? This cannot be undone.',
+          confirmBtn: conf && s.confirm.kind === 'end' ? 'End batch' : 'Remove house',
+          confirm: () => {
+            if (s.confirm.kind === 'end') this.setState({ houses: s.houses.map((x) => x.id === h.id ? { ...x, batch: null, day: 0, birds: 0, placed: 0, note: 'Batch archived · clean before next batch' } : x), confirm: null, msg: h.batch + ' ended and archived. House ' + h.id + ' is empty.' });
+            else this.setState({ houses: s.houses.filter((x) => x.id !== h.id), confirm: null, msg: 'House ' + h.id + ' removed.' });
+          }
+        };
+      })
+    };
   }
 }
 </script>

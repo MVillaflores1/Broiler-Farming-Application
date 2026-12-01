@@ -14,79 +14,158 @@ body{margin:0}
 a{color:#1F5F3A}a:hover{color:#16452A}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-direction:column;overflow:hidden">
-  <div style="background:#FFFFFF;padding:24px 16px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #E1E6DE">
-    <a href="Main.dc.html" aria-label="Back" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#1A2118"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
-    <div style="flex:1;display:flex;flex-direction:column">
-      <span style="font-size:18px;font-weight:700">Daily log · Day 23</span>
-      <span style="font-size:12px;color:#5A6656">House 2 · Batch 07 · Dec 23, 2026</span>
+<div style="width:390px;height:1120px;box-sizing:border-box;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-direction:column;overflow:hidden">
+  <div style="background:#FFFFFF;padding:24px 12px 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #E1E6DE">
+    <div style="display:flex;align-items:center;gap:6px">
+      <a href="Main.dc.html" aria-label="Back" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#1A2118"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <span style="font-size:18px;font-weight:700">Daily log</span>
+        <span style="font-size:12px;color:#5A6656">{{ subTitle }}</span>
+      </div>
     </div>
-    <label style="display:flex;flex-direction:column;gap:2px;font-size:11px;color:#5A6656">Logged by
-      <select style="height:36px;border:1px solid #C9D3C5;border-radius:8px;padding:0 6px;font:600 13px Inter,sans-serif;color:#1A2118;background:#FFFFFF"><option>Jun Dela Cruz</option><option>Rhea Santos</option><option>Bong Reyes</option><option>Liza Mendoza</option></select></label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 4px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">House
+        <select value="{{ house }}" onChange="{{ setHouse }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 8px;font:600 14px Inter,sans-serif;color:#1A2118;background:#FFFFFF;min-width:0"><option value="House 1">House 1 · D9</option><option value="House 2">House 2 · D23</option><option value="House 3">House 3 · D42</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Logged by
+        <select value="{{ by }}" onChange="{{ setBy }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 8px;font:600 14px Inter,sans-serif;color:#1A2118;background:#FFFFFF;min-width:0"><option value="Jun Dela Cruz">Jun Dela Cruz</option><option value="Rhea Santos">Rhea Santos</option><option value="Bong Reyes">Bong Reyes</option><option value="Liza Mendoza">Liza Mendoza</option></select></label>
+    </div>
   </div>
 
-  <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; width: 358px; height: 496px">
-    <div style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
-      <span style="font-size:13px;font-weight:600">Feed (Grower)</span>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Sacks given (50 kg)
-          <input type="text" value="9" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 12px;font:600 16px Inter,sans-serif;color:#1A2118"></label>
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Leftover (kg)
-          <input type="text" value="12" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 12px;font:600 16px Inter,sans-serif;color:#1A2118"></label>
-      </div>
-      <span style="font-size:11px;color:#5A6656">Guide for Day 23: ≈ 92 g/bird → 448 kg total</span>
-    </div>
+  <div style="padding:12px 16px;display:flex;flex-direction:column;gap:12px">
+    <section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:700">Consumption today</span><a href="Inventory.dc.html" style="font-size:12px;font-weight:600;text-decoration:none">Inventory</a></div>
+      <span style="font-size:11px;color:#5A6656">Pick feed, medication or supplies in stock for {{ house }} or shared storage. New items are added in Inventory first.</span>
+      <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="2">
+        <div style="display:flex;gap:6px;align-items:flex-end">
+          <label style="flex:1;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5A6656;min-width:0">Item
+            <select value="{{ ln.item }}" onChange="{{ ln.setItem }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 6px;font:500 13px Inter,sans-serif;color:#1A2118;background:#FFFFFF;min-width:0"><option value="">Select from inventory…</option><sc-for list="{{ avail }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <label style="width:72px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5A6656">{{ ln.unitLabel }}<input type="text" inputmode="decimal" value="{{ ln.qty }}" onChange="{{ ln.setQty }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 8px;font:600 14px Inter,sans-serif;min-width:0"></label>
+          <button aria-label="Remove line" onClick="{{ ln.remove }}" style="width:44px;height:44px;border-radius:10px;border:1px solid #C9D3C5;background:#FFFFFF;color:#B3261E;font-size:18px;cursor:pointer">×</button>
+        </div>
+      </sc-for>
+      <button onClick="{{ addLine }}" style="align-self:flex-start;height:40px;padding:0 12px;border-radius:10px;border:1px dashed #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 13px Inter,sans-serif;cursor:pointer">+ Add another item</button>
+    </section>
 
-    <div style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
-      <span style="font-size:13px;font-weight:600">Water &amp; climate</span>
+    <section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:13px;font-weight:700">Average weight</span>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Avg of sample birds (kg)
+        <input type="text" inputmode="decimal" value="{{ weight }}" onChange="{{ setWeight }}" placeholder="{{ weightHint }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 12px;font:600 16px Inter,sans-serif;color:#1A2118"></label>
+      <div style="background:#F4F6F2;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="font-size:12px;color:#5A6656">{{ refText }}</span>
+        <span style="{{ wPillStyle }}">{{ wStatus }}</span>
+      </div>
+      <span style="font-size:11px;color:#5A6656">Weigh about 50 birds from different spots. Optional on days you don't weigh.</span>
+    </section>
+
+    <section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:13px;font-weight:700">Water &amp; climate</span>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Water (L)
-          <input type="text" value="860" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Max °C
-          <input type="text" value="34" style="height:44px;border:1px solid #E3A33B;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
-        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Min °C
-          <input type="text" value="26" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Water (L)<input type="text" inputmode="decimal" value="{{ water }}" onChange="{{ setWater }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Max °C<input type="text" inputmode="decimal" value="{{ tmax }}" onChange="{{ setTmax }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Min °C<input type="text" inputmode="decimal" value="{{ tmin }}" onChange="{{ setTmin }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 16px Inter,sans-serif;color:#1A2118;min-width:0"></label>
       </div>
-    </div>
+    </section>
 
-    <div style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
-      <span style="font-size:13px;font-weight:600">Mortality &amp; culls</span>
+    <section style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:13px;font-weight:700">Mortality &amp; culls</span>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:14px">Dead birds today</span>
         <div style="display:flex;align-items:center;gap:6px">
-          <button aria-label="Decrease" style="width:44px;height:44px;border-radius:10px;border:1px solid #C9D3C5;background:#FFFFFF;font-size:20px;color:#1A2118">−</button>
-          <span style="width:36px;text-align:center;font-size:18px;font-weight:700">3</span>
-          <button aria-label="Increase" style="width:44px;height:44px;border-radius:10px;border:1px solid #C9D3C5;background:#FFFFFF;font-size:20px;color:#1A2118">+</button>
+          <button aria-label="Decrease" onClick="{{ dec }}" style="width:44px;height:44px;border-radius:10px;border:1px solid #C9D3C5;background:#FFFFFF;font-size:20px;color:#1A2118;cursor:pointer">−</button>
+          <span style="width:36px;text-align:center;font-size:18px;font-weight:700">{{ deaths }}</span>
+          <button aria-label="Increase" onClick="{{ inc }}" style="width:44px;height:44px;border-radius:10px;border:1px solid #C9D3C5;background:#FFFFFF;font-size:20px;color:#1A2118;cursor:pointer">+</button>
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
-        <span style="font-size:12px;padding:6px 10px;border-radius:999px;background:#1F5F3A;color:#FFFFFF">Heat stress</span>
-        <span style="font-size:12px;padding:6px 10px;border-radius:999px;background:#EEF2EC;color:#1A2118">Leg problem</span>
-        <span style="font-size:12px;padding:6px 10px;border-radius:999px;background:#EEF2EC;color:#1A2118">Sudden death</span>
-        <span style="font-size:12px;padding:6px 10px;border-radius:999px;background:#EEF2EC;color:#1A2118">Respiratory</span>
+        <sc-for list="{{ causes }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
       </div>
-    </div>
-
-    <div style="background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
-      <span style="font-size:13px;font-weight:600">Sample weighing (optional)</span>
-      <div style="display:flex;gap:10px;align-items:flex-end">
-        <label style="flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Avg. of 50 birds (kg)
-          <input type="text" value="1.02" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 12px;font:600 16px Inter,sans-serif;color:#1A2118"></label>
-        <button style="height:44px;padding:0 14px;border-radius:10px;border:1px dashed #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 13px Inter,sans-serif">Add photo</button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <div style="margin-top:auto;padding:12px 16px 24px;background:#FFFFFF;border-top:1px solid #E1E6DE;display:flex;flex-direction:column;gap:6px">
-    <button style="height:52px;border:none;border-radius:12px;background:#1F5F3A;color:#FFFFFF;font:600 16px Inter,sans-serif">Save today's log</button>
-    <span style="font-size:11px;color:#5A6656;text-align:center">Works offline · syncs when signal returns</span>
+    <span role="status" style="{{ msgStyle }}">{{ msg }}</span>
+    <button onClick="{{ save }}" style="height:52px;border:none;border-radius:12px;background:#1F5F3A;color:#FFFFFF;font:600 16px Inter,sans-serif;cursor:pointer">Save today's log</button>
+    <span style="font-size:11px;color:#5A6656;text-align:center">Works offline · syncs when signal returns · deducts items from inventory</span>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      house: 'House 2', by: 'Jun Dela Cruz', water: '860', tmax: '34', tmin: '26', deaths: 3, cause: 'Heat stress', weight: '',
+      lines: [{ item: '1', qty: '9' }, { item: '', qty: '' }], msg: '', ok: true,
+      // Sample inventory, matching the desktop mockup: name, category, unit, qty, location
+      inv: [
+        ['[Brand] Starter', 'Feed', 'sacks', 12, 'House 1'],
+        ['[Brand] Finisher', 'Feed', 'sacks', 42, 'House 2'],
+        ['[Brand] Booster', 'Feed', 'sacks', 30, 'Storage (shared)'],
+        ['[Brand] Gumboro (IBD) vaccine', 'Medication', 'vials', 5, 'House 1'],
+        ['[Brand] Electrolytes + vitamins', 'Medication', 'kg', 2, 'House 2'],
+        ['[Brand] Disinfectant', 'Supplies', 'L', 20, 'Storage (shared)'],
+        ['[Supplier] Rice hull litter', 'Supplies', 'sacks', 60, 'House 4'],
+        ['[Brand] Weighing scale', 'Tools', 'pc', 1, 'Storage (shared)']
+      ]
+    };
+  }
+  houseInfo(h) { return { 'House 1': { day: 9, last: 0.33, lastDay: 9 }, 'House 2': { day: 23, last: 1.02, lastDay: 23 }, 'House 3': { day: 42, last: 2.05, lastDay: 40 } }[h]; }
+  // Reference: Fortaleza, Nicolas & Bradecina (2025), SAJAAS 5(1), Table 2 (control and best group, kg).
+  refAt(day, k) {
+    const t = [[1, 0.055, 0.055], [7, 0.2605, 0.26817], [14, 0.60667, 0.65], [21, 0.84667, 0.975], [28, 1.24333, 1.45], [35, 1.72833, 1.94833]];
+    if (day < 1 || day > 35) return null;
+    for (let i = 1; i < t.length; i++) if (day <= t[i][0]) { const a = t[i - 1], b = t[i]; return a[k] + ((day - a[0]) / (b[0] - a[0])) * (b[k] - a[k]); }
+    return null;
+  }
+  save() {
+    const s = this.state, need = {};
+    for (const l of s.lines) {
+      if (l.item === '' && l.qty === '') continue;
+      const q = parseFloat(l.qty);
+      if (l.item === '') return this.setState({ msg: 'Choose an inventory item for each line.', ok: false });
+      if (!(q > 0)) return this.setState({ msg: 'Enter how much ' + s.inv[+l.item][0].replace('[Brand] ', '') + ' was used.', ok: false });
+      need[l.item] = (need[l.item] || 0) + q;
+    }
+    for (const k of Object.keys(need)) { const it = s.inv[+k]; if (need[k] > it[3]) return this.setState({ msg: 'Not enough ' + it[0].replace('[Brand] ', '') + ': only ' + it[3] + ' ' + it[2] + ' in stock.', ok: false }); }
+    const w = parseFloat(s.weight);
+    if (s.weight && !(w > 0 && w < 6)) return this.setState({ msg: 'Average weight should be in kg, e.g. 1.05', ok: false });
+    const inv = s.inv.map((it, j) => need[j] ? [it[0], it[1], it[2], +(it[3] - need[j]).toFixed(2), it[4]] : it);
+    const n = Object.keys(need).length;
+    this.setState({ inv, lines: [{ item: '', qty: '' }], msg: 'Saved for ' + s.house + ' by ' + s.by + (n ? ' · ' + n + ' item' + (n > 1 ? 's' : '') + ' deducted from inventory' : '') + (s.weight ? ' · weight ' + w.toFixed(2) + ' kg' : '') + '.', ok: true });
+  }
   renderVals() {
-    return {};
+    const s = this.state, info = this.houseInfo(s.house);
+    const avail = s.inv.map((it, i) => ({ it, i })).filter(({ it }) => (it[4] === s.house || it[4] === 'Storage (shared)') && it[3] > 0 && it[1] !== 'Tools');
+    const setLine = (k, p) => this.setState({ lines: s.lines.map((l, j) => j === k ? { ...l, ...p } : l), msg: '' });
+    const ref = this.refAt(info.day, 1), best = this.refAt(info.day, 2), w = parseFloat(s.weight);
+    let wStatus = '—', wc = 'background:#EEF2EC;color:#5A6656';
+    if (w > 0 && ref) {
+      const p = Math.round((w / ref) * 100);
+      [wStatus, wc] = w >= best ? ['Ahead of best', 'background:#D9E2F2;color:#23395D'] : p >= 95 ? ['On track ' + p + '%', 'background:#E3F1E7;color:#1F5F3A'] : p >= 85 ? ['Slightly behind ' + p + '%', 'background:#FFF4E0;color:#6B3F00'] : ['Behind ' + p + '%', 'background:#FDE2DF;color:#8A1F14'];
+    } else if (w > 0) { wStatus = 'Past Day 35'; }
+    const causes = ['Heat stress', 'Leg problem', 'Sudden death', 'Respiratory'];
+    return {
+      subTitle: s.house + ' · Day ' + info.day + ' of 45 · Nov 30, 2026',
+      house: s.house, by: s.by, water: s.water, tmax: s.tmax, tmin: s.tmin, deaths: s.deaths, weight: s.weight,
+      setHouse: (e) => this.setState({ house: e.target.value, lines: [{ item: '', qty: '' }], weight: '', msg: '' }),
+      setBy: (e) => this.setState({ by: e.target.value }),
+      setWater: (e) => this.setState({ water: e.target.value }), setTmax: (e) => this.setState({ tmax: e.target.value }), setTmin: (e) => this.setState({ tmin: e.target.value }),
+      setWeight: (e) => this.setState({ weight: e.target.value, msg: '' }),
+      dec: () => this.setState({ deaths: Math.max(0, s.deaths - 1) }), inc: () => this.setState({ deaths: s.deaths + 1 }),
+      causes: causes.map((c) => ({ label: c, pick: () => this.setState({ cause: c }), style: 'height:36px;padding:0 12px;border-radius:999px;border:none;font:500 12px Inter,sans-serif;cursor:pointer;' + (s.cause === c ? 'background:#1F5F3A;color:#FFFFFF' : 'background:#EEF2EC;color:#1A2118') })),
+      avail: avail.map(({ it, i }) => ({ value: String(i), label: it[0].replace('[Brand] ', '') + ' · ' + (it[4] === s.house ? 'this house' : 'shared') + ' (' + it[3] + ' ' + it[2] + ')' })),
+      lines: s.lines.map((l, k) => ({
+        item: l.item, qty: l.qty, unitLabel: l.item !== '' ? 'Qty (' + s.inv[+l.item][2] + ')' : 'Qty',
+        setItem: (e) => setLine(k, { item: e.target.value }), setQty: (e) => setLine(k, { qty: e.target.value }),
+        remove: () => this.setState({ lines: s.lines.length > 1 ? s.lines.filter((_, j) => j !== k) : [{ item: '', qty: '' }] })
+      })),
+      addLine: () => this.setState({ lines: s.lines.concat([{ item: '', qty: '' }]) }),
+      weightHint: 'Last: ' + info.last.toFixed(2) + ' kg (Day ' + info.lastDay + ')',
+      refText: ref ? 'Reference for Day ' + info.day + ': ' + ref.toFixed(2) + ' kg' : 'No reference after Day 35 (Day 35: 1.73 kg)',
+      wStatus, wPillStyle: 'flex:none;font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + wc,
+      msg: s.msg, msgStyle: 'font-size:12px;font-weight:600;text-align:center;min-height:16px;color:' + (s.ok ? '#1F5F3A' : '#8A1F14'),
+      save: () => this.save()
+    };
   }
 }
 </script>

@@ -3,18 +3,20 @@
   "attachments": {},
   "boards": {
     "Batches.dc.html": {
-      "h": 844,
+      "h": 1000,
       "title": "7 · Houses & batches",
       "w": 390,
       "x": 2820,
-      "y": 0
+      "y": 0,
+      "is_interactive": true
     },
     "DailyLog.dc.html": {
-      "h": 844,
+      "h": 1120,
       "title": "2 · Daily log",
       "w": 390,
       "x": 470,
-      "y": 0
+      "y": 0,
+      "is_interactive": true
     },
     "Harvest.dc.html": {
       "h": 844,
@@ -24,11 +26,12 @@
       "y": 0
     },
     "Main.dc.html": {
-      "h": 844,
-      "title": "1 · Dashboard",
+      "h": 1820,
+      "title": "1 · Home dashboard",
       "w": 390,
       "x": 0,
-      "y": 0
+      "y": 0,
+      "is_interactive": true
     },
     "NewBatch.dc.html": {
       "h": 844,
@@ -58,7 +61,7 @@
       "title": "Web app · Farm overview (desktop)",
       "w": 1440,
       "x": 0,
-      "y": 1300
+      "y": 2360
     },
     "Workers.dc.html": {
       "h": 844,
@@ -66,6 +69,14 @@
       "w": 390,
       "x": 1880,
       "y": 0
+    },
+    "Inventory.dc.html": {
+      "h": 1500,
+      "title": "9 · Inventory",
+      "w": 390,
+      "x": 3760,
+      "y": 0,
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -79,7 +90,7 @@
   "notes": {
     "t": {
       "kind": "title1",
-      "maxW": 3680,
+      "maxW": 4150,
       "text": "45-Day Broiler Grow-Out App — Philippines",
       "w": 240,
       "x": 0,
@@ -91,7 +102,7 @@
       "text": "Website — desktop web app",
       "w": 240,
       "x": 0,
-      "y": 1040
+      "y": 2100
     }
   },
   "order": [
@@ -103,6 +114,7 @@
     "Sales.dc.html",
     "Batches.dc.html",
     "NewBatch.dc.html",
+    "Inventory.dc.html",
     "WebDashboard.dc.html"
   ],
   "pages": [],

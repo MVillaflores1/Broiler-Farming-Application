@@ -8,7 +8,7 @@ This repository holds the **design stage**: no production code yet. The planned 
 
 | Folder | Contents |
 |---|---|
-| `mockups/` | Source files of the design canvas: 8 phone screens (390×844) and the interactive desktop web app (`WebDashboard.dc.html`). `canvas.json` lays them out. |
+| `mockups/` | Source files of the design canvas: 9 phone screens (390 px wide; Home, Daily log, Inventory and Houses & batches are interactive) and the interactive desktop web app (`WebDashboard.dc.html`). `canvas.json` lays them out. |
 | `charts/` | `build_charts.py` builds an interactive Plotly page (`index.html`): average weight vs. reference with zoom, pan, week buttons and a house dropdown, plus daily consumption with an item dropdown. |
 | `docs/` | Project brief, inventory → daily log workflow, and the weight reference table with its source. |
 
