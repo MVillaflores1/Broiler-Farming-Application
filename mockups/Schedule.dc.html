@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>45-day schedule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5F3A}a:hover{color:#16452A}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-direction:column;overflow:hidden">
+  <div style="background:#FFFFFF;padding:24px 20px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #E1E6DE">
+    <span style="font-size:20px;font-weight:700">45-day schedule</span>
+    <div style="display:flex;height:30px;border-radius:8px;overflow:hidden;font-size:11px;font-weight:600">
+      <div style="flex:10;background:#F7D8A0;display:flex;align-items:center;justify-content:center;color:#5A3700">Booster</div>
+      <div style="flex:11;background:#BFDCC8;display:flex;align-items:center;justify-content:center;color:#16452A">Starter</div>
+      <div style="flex:24;background:#1F5F3A;display:flex;align-items:center;justify-content:center;color:#FFFFFF">Finisher</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#5A6656"><span>D1</span><span>D10</span><span>D21</span><span>D45</span></div>
+    <div style="display:flex;gap:6px">
+      <span style="font-size:12px;padding:8px 12px;border-radius:999px;background:#1F5F3A;color:#FFFFFF;font-weight:600">All</span>
+      <span style="font-size:12px;padding:8px 12px;border-radius:999px;background:#EEF2EC">Vaccines</span>
+      <span style="font-size:12px;padding:8px 12px;border-radius:999px;background:#EEF2EC">Feed</span>
+      <span style="font-size:12px;padding:8px 12px;border-radius:999px;background:#EEF2EC">Brooding</span>
+    </div>
+  </div>
+
+  <div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:600;color:#5A6656">DONE</span>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center;opacity:.7">
+      <span style="width:28px;height:28px;border-radius:14px;background:#1F5F3A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">ND-IB vaccine · eye drop</span><span style="font-size:12px;color:#5A6656">Day 7 · Dec 7</span></div>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center;opacity:.7">
+      <span style="width:28px;height:28px;border-radius:14px;background:#1F5F3A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Gumboro (IBD) · drinking water</span><span style="font-size:12px;color:#5A6656">Day 14 · Dec 14</span></div>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center;opacity:.7">
+      <span style="width:28px;height:28px;border-radius:14px;background:#1F5F3A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">ND booster (LaSota)</span><span style="font-size:12px;color:#5A6656">Day 21 · Dec 21</span></div>
+    </div>
+
+    <span style="font-size:12px;font-weight:600;color:#5A6656;margin-top:6px">TODAY · DAY 23</span>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center;border:2px solid #F2B544">
+      <span style="width:28px;height:28px;border-radius:14px;border:2px solid #9A5B00;box-sizing:border-box;flex:none"></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Switch to Finisher feed</span><span style="font-size:12px;color:#5A6656">Mix 50/50 with Starter for 2 days</span></div>
+      <button style="height:36px;padding:0 12px;border-radius:8px;border:none;background:#1F5F3A;color:#FFFFFF;font:600 12px Inter,sans-serif">Mark done</button>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center">
+      <span style="width:28px;height:28px;border-radius:14px;border:2px solid #9AAA95;box-sizing:border-box;flex:none"></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Weekly sample weighing</span><span style="font-size:12px;color:#5A6656">Weigh 50 birds from 5 spots</span></div>
+    </div>
+
+    <span style="font-size:12px;font-weight:600;color:#5A6656;margin-top:6px">UPCOMING</span>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center">
+      <span style="width:28px;height:28px;border-radius:14px;border:2px solid #9AAA95;box-sizing:border-box;flex:none"></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Stop medication (withdrawal)</span><span style="font-size:12px;color:#5A6656">Day 38 · 7 days before harvest</span></div>
+    </div>
+    <div style="background:#FFFFFF;border-radius:12px;padding:9px 14px;display:flex;gap:12px;align-items:center">
+      <span style="width:28px;height:28px;border-radius:14px;border:2px solid #9AAA95;box-sizing:border-box;flex:none"></span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">Harvest · book buyer &amp; truck</span><span style="font-size:12px;color:#5A6656">Day 45 · Jan 14</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;background:#FFFFFF;border-top:1px solid #E1E6DE;display:flex;justify-content:space-around;padding:8px 0 18px">
+    <a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#5A6656;text-decoration:none;min-width:60px;padding:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z"/></svg>Home</a>
+    <a href="DailyLog.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#5A6656;text-decoration:none;min-width:60px;padding:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log</a>
+    <a href="Schedule.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#1F5F3A;text-decoration:none;min-width:60px;padding:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+    <a href="Harvest.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#5A6656;text-decoration:none;min-width:60px;padding:4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Harvest</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

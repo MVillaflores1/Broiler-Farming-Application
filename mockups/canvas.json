@@ -1,0 +1,110 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Batches.dc.html": {
+      "h": 844,
+      "title": "7 · Houses & batches",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "DailyLog.dc.html": {
+      "h": 844,
+      "title": "2 · Daily log",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Harvest.dc.html": {
+      "h": 844,
+      "title": "4 · Harvest & costs",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "1 · Dashboard",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "NewBatch.dc.html": {
+      "h": 844,
+      "title": "8 · Start a batch",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Sales.dc.html": {
+      "h": 844,
+      "title": "6 · Sales & buyers",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Schedule.dc.html": {
+      "h": 844,
+      "title": "3 · 45-day schedule",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "WebDashboard.dc.html": {
+      "expand": "fill",
+      "h": 2550,
+      "is_interactive": true,
+      "title": "Web app · Farm overview (desktop)",
+      "w": 1440,
+      "x": 0,
+      "y": 1300
+    },
+    "Workers.dc.html": {
+      "h": 844,
+      "title": "5 · Workers & staff",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-30T05:35:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "45-Day Broiler Grow-Out App — Philippines",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "web": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Website — desktop web app",
+      "w": 240,
+      "x": 0,
+      "y": 1040
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "DailyLog.dc.html",
+    "Schedule.dc.html",
+    "Harvest.dc.html",
+    "Workers.dc.html",
+    "Sales.dc.html",
+    "Batches.dc.html",
+    "NewBatch.dc.html",
+    "WebDashboard.dc.html"
+  ],
+  "pages": [],
+  "title": "45-Day Broiler App – Screen Mockups"
+}

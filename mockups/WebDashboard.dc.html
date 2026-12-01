@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F5F3A}a:hover{color:#16452A}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F4F6F2;font-family:Inter,system-ui,sans-serif;color:#1A2118;display:flex;flex-wrap:wrap;align-items:stretch">
+  <nav aria-label="Main" style="flex: 1 1 220px; max-width: 260px; color: #FFFFFF; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; background-color: #1f5f3a">
+    <span style="font-size:20px;font-weight:700;padding:0 10px 4px">[App name]</span>
+    <span style="font-size:12px;color:#CFE3D5;padding:0 10px 18px">[Farm name] · Bongabong</span>
+    <sc-for list="{{ nav }}" as="item" hint-placeholder-count="6">
+      <button onClick="{{ item.go }}" style="{{ item.style }}">{{ item.label }}</button>
+    </sc-for>
+    <span style="margin-top:auto;padding:10px;font-size:12px;color:#CFE3D5">Sample data · interactive mockup</span>
+  </nav>
+
+  <main style="flex:999 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <h1 style="margin:0;font-size:26px">{{ title }}</h1>
+        <span style="font-size:13px;color:#5A6656">Monday, Nov 30, 2026 · {{ activeCount }} active batches</span>
+      </div>
+      <button onClick="{{ goLog }}" style="height:44px;padding:0 18px;border-radius:10px;border:none;background:#1F5F3A;color:#FFFFFF;font:600 14px Inter,sans-serif;cursor:pointer">+ Add daily log</button>
+    </div>
+
+    <sc-if value="{{ notOverview }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <div style="flex:1 1 180px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Birds alive</span><span style="font-size:26px;font-weight:700">{{ birdsAlive }}</span><span style="font-size:12px;color:#5A6656">across {{ activeCount }} houses</span></div>
+      <div style="flex:1 1 180px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Avg. mortality</span><span style="font-size:26px;font-weight:700">{{ avgMort }}</span><span style="font-size:12px;color:#1F5F3A;font-weight:600">Target under 5%</span></div>
+      <div style="flex:1 1 180px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Avg. weight</span><span style="font-size:26px;font-weight:700">{{ farmWeight }}</span><span style="font-size:12px;color:#5A6656">{{ weightSub }}</span></div>
+      <div style="flex:1 1 180px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Logs today</span><span style="font-size:26px;font-weight:700">{{ logsDone }}</span><span style="font-size:12px;color:#5A6656">{{ logsMissing }}</span></div>
+      <div style="flex:1 1 180px;background:#FFF4E0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B3F00">Unpaid sales</span><span style="font-size:26px;font-weight:700;color:#6B3F00">{{ unpaidCount }}</span><span style="font-size:12px;color:#6B3F00">buyers still owe you</span></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+      <div style="background:#FFFFFF;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600">Filter by house
+          <select value="{{ ovHouse }}" onChange="{{ setOvHouse }}" style="height:40px;min-width:220px;border:1px solid #C9D3C5;border-radius:8px;padding:0 10px;font:600 14px Inter,sans-serif;background:#FFFFFF"><option value="All">All houses (whole farm)</option><sc-for list="{{ ovOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+        <span style="font-size:13px;color:#5A6656">{{ ovScopeText }}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <div style="flex:1 1 200px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Birds alive</span><span style="font-size:28px;font-weight:700">{{ birdsAlive }}</span><span style="font-size:12px;color:#5A6656">{{ placedText }} · mortality {{ avgMort }}</span></div>
+        <div style="flex:1 1 200px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#5A6656">Avg. weight vs. goal</span><span style="font-size:28px;font-weight:700">{{ farmWeight }} <span style="font-size:14px;font-weight:500;color:#5A6656">/ {{ farmGoal }}</span></span><span style="display:block;height:8px;background:#E6ECE3;border-radius:4px;overflow:hidden"><span style="{{ goalBarStyle }}"></span></span><span style="font-size:12px;color:#5A6656">{{ goalPctText }}</span></div>
+        <div style="flex:1 1 200px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Total expenses (active batches)</span><span style="font-size:28px;font-weight:700">{{ totalExp }}</span><span style="font-size:12px;color:#5A6656">{{ expCount }} entries</span></div>
+        <div style="flex:1 1 200px;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6656">Cost per bird alive</span><span style="font-size:28px;font-weight:700">{{ costPerBird }}</span><span style="font-size:12px;color:#5A6656">{{ costPerKg }} per kg live</span></div>
+      </div>
+
+
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+          <h2 style="margin:0;font-size:17px">Batch timeline <span style="font-size:13px;font-weight:500;color:#5A6656">· Day 1 to 45</span></h2>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#5A6656">
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:10px;border-radius:2px;background:#F7D8A0"></span>Booster (D1–10)</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:10px;border-radius:2px;background:#BFDCC8"></span>Starter (D11–21)</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:10px;border-radius:2px;background:#8DBF9E"></span>Finisher (D22–45)</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#FFFFFF;border:2px solid #23395D"></span>Vaccine / task</span>
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:2px;height:12px;background:#1A2118"></span>Today</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-end">
+          <span style="flex:0 0 170px"></span>
+          <div style="flex:1;position:relative;height:16px;font-size:11px;color:#5A6656">
+            <sc-for list="{{ tlTicks }}" as="t" hint-placeholder-count="5"><span style="{{ t.style }}">{{ t.label }}</span></sc-for>
+          </div>
+          <span style="flex:0 0 96px"></span>
+        </div>
+        <sc-for list="{{ timeline }}" as="b" hint-placeholder-count="3">
+          <div style="display:flex;gap:12px;align-items:center">
+            <span style="flex:0 0 170px;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700">{{ b.name }}</span><span style="font-size:12px;color:#5A6656">{{ b.sub }}</span></span>
+            <div role="img" aria-label="{{ b.aria }}" style="flex:1;position:relative;height:34px">
+              <div style="position:absolute;left:0;right:0;top:8px;height:18px;border-radius:9px;overflow:hidden;display:flex">
+                <span style="width:21.6%;background:#F7D8A0"></span><span style="width:25%;background:#BFDCC8"></span><span style="flex:1;background:#8DBF9E"></span>
+              </div>
+              <span style="{{ b.doneStyle }}"></span>
+              <sc-for list="{{ b.marks }}" as="m" hint-placeholder-count="4"><span title="{{ m.title }}" style="{{ m.style }}"></span></sc-for>
+              <span style="{{ b.todayStyle }}"></span>
+              <span style="{{ b.badgeStyle }}">D{{ b.day }}</span>
+            </div>
+            <span style="flex:0 0 96px;display:flex;flex-direction:column;gap:2px;text-align:right"><span style="font-size:11px;color:#5A6656">Harvest</span><span style="{{ b.harvestStyle }}">{{ b.harvest }}</span></span>
+          </div>
+        </sc-for>
+        <sc-if value="{{ tlEmpty }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#5A6656">No active batches. Start one from Houses &amp; batches.</span></sc-if>
+      </section>
+
+
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px">Average weight over time <span style="font-size:13px;font-weight:500;color:#5A6656">· kg per bird by day of age</span></h2><a href="https://claude.ai/artifact/2os8r96LcxQ5VteCW9khPa" style="font-size:13px;font-weight:600;color:#1F5F3A;text-decoration:none;border:1px solid #1F5F3A;border-radius:8px;padding:8px 12px;white-space:nowrap">Open interactive charts ↗</a></div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5A6656">
+            <sc-for list="{{ wLegend }}" as="l" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:6px"><span style="{{ l.swatch }}"></span>{{ l.name }}</span></sc-for>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;border-top:2px dashed #9A5B00"></span>Goal {{ wGoalText }}</span>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;border-top:2px dotted #5A6656"></span>Reference</span>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:10px;background:rgba(90,102,86,0.18);border-radius:2px"></span>Study range</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <div style="position:relative;height:320px;min-width:44px;font-size:11px;color:#5A6656;text-align:right">
+            <sc-for list="{{ wTicks }}" as="t" hint-placeholder-count="8"><span style="{{ t.labelStyle }}">{{ t.label }}</span></sc-for>
+          </div>
+          <div style="flex:1;min-width:0;position:relative">
+            <svg role="img" aria-label="{{ wAria }}" viewBox="0 0 400 320" preserveAspectRatio="none" style="width:100%;height:320px;display:block;overflow:visible">
+              <sc-for list="{{ wTicks }}" as="t" hint-placeholder-count="8"><line x1="0" y1="{{ t.y }}" x2="400" y2="{{ t.y }}" style="{{ t.lineStyle }}"></line></sc-for>
+              <path d="{{ refBand }}" style="fill:#5A6656;fill-opacity:0.10;stroke:none"></path>
+              <path d="{{ refLine }}" style="fill:none;stroke:#5A6656;stroke-width:1.5;stroke-dasharray:3 4;vector-effect:non-scaling-stroke"></path>
+              <sc-for list="{{ wSeries }}" as="f" hint-placeholder-count="2">
+                <path d="{{ f.area }}" style="{{ f.areaStyle }}"></path>
+                <path d="{{ f.line }}" style="{{ f.lineStyle }}"></path>
+              </sc-for>
+              <line x1="0" y1="{{ wGoalY }}" x2="400" y2="{{ wGoalY }}" style="stroke:#9A5B00;stroke-width:1.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke"></line>
+            </svg>
+            <sc-for list="{{ wPoints }}" as="pt" hint-placeholder-count="4"><span title="{{ pt.title }}" style="{{ pt.style }}"></span></sc-for>
+          </div>
+        </div>
+        <div style="position:relative;height:16px;margin-left:36px;font-size:11px;color:#5A6656">
+          <sc-for list="{{ tlTicks }}" as="t" hint-placeholder-count="5"><span style="{{ t.style }}">{{ t.label }}</span></sc-for>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:720px">
+            <thead><tr style="text-align:left;color:#5A6656;border-bottom:1px solid #E1E6DE"><th style="padding:8px 6px">House · batch</th><th style="padding:8px 6px">Last weighed</th><th style="padding:8px 6px">Avg weight</th><th style="padding:8px 6px">Reference for that day</th><th style="padding:8px 6px">% of reference</th><th style="padding:8px 6px">Status</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ wCompare }}" as="r" hint-placeholder-count="3">
+                <tr style="border-bottom:1px solid #EEF2EC"><td style="padding:9px 6px;font-weight:600">{{ r.name }}</td><td style="padding:9px 6px">{{ r.day }}</td><td style="padding:9px 6px;font-weight:600">{{ r.actual }}</td><td style="padding:9px 6px">{{ r.ref }}</td><td style="padding:9px 6px;font-weight:700">{{ r.pct }}</td><td style="padding:9px 6px"><span style="{{ r.pillStyle }}">{{ r.status }}</span> <span style="font-size:11px;color:#5A6656">{{ r.note }}</span></td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <span style="font-size:11px;color:#5A6656;line-height:1.5">Reference = Cobb broilers on plain drinking water; study range goes up to the best group in the same trial (Fortaleza, Nicolas &amp; Bradecina, 2025, SAJAAS 5(1), Table 2; 126 birds, Bulacan, Dec–Jan). Values between weigh days are interpolated; the study stops at Day 35. On track = 95% or more of reference · Slightly behind = 85–94% · Behind = under 85%. Flock weights in this mockup are sample data.</span>
+      </section>
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <section style="flex:1 1 320px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <h2 style="margin:0;font-size:17px">Expenses by category <span style="font-size:12px;font-weight:500;color:#5A6656">· sample figures</span></h2>
+          <sc-for list="{{ byCat }}" as="c" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">{{ c.name }}</span><span>{{ c.amount }} · {{ c.pct }}</span></div>
+              <span style="display:block;height:10px;background:#EEF2EC;border-radius:5px;overflow:hidden"><span style="{{ c.barStyle }}"></span></span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px">Inventory &amp; consumption <span style="font-size:13px;font-weight:500;color:#5A6656">· items running out soonest</span></h2><a href="https://claude.ai/artifact/2os8r96LcxQ5VteCW9khPa" style="font-size:13px;font-weight:600;color:#1F5F3A;text-decoration:none;border:1px solid #1F5F3A;border-radius:8px;padding:8px 12px;white-space:nowrap">Open interactive charts ↗</a></div>
+          <button onClick="{{ goInventory }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 13px Inter,sans-serif;cursor:pointer">Open inventory</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+          <div role="img" aria-label="{{ daysAria }}" style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:13px;font-weight:700">Days of stock left</span>
+            <sc-for list="{{ consumption }}" as="c" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="flex:0 0 150px;font-size:12px;line-height:1.3"><span style="display:block;font-weight:600">{{ c.short }}</span><span style="color:#5A6656">{{ c.house }}</span></span>
+                <span style="flex:1;position:relative;height:22px;background:#EEF2EC;border-radius:6px;overflow:hidden"><span style="{{ c.barStyle }}"></span><span style="position:absolute;left:21.4%;top:0;bottom:0;border-left:1px dashed #8A1F14"></span><span style="position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #9A5B00"></span></span>
+                <span style="{{ c.daysStyle }}">{{ c.daysLeft }}</span>
+              </div>
+            </sc-for>
+            <div style="display:flex;justify-content:space-between;margin-left:160px;margin-right:64px;font-size:11px;color:#5A6656"><span>0</span><span>3</span><span>7</span><span>14+ days</span></div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#5A6656"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#B3261E"></span>3 days or less</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#E0A030"></span>7 days or less</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#1F5F3A"></span>More than 7 days</span></div>
+          </div>
+
+          <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+              <span style="font-size:13px;font-weight:700">{{ chartTitle }}</span>
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5A6656">Item
+                <select value="{{ chartItem }}" onChange="{{ setChartItem }}" style="height:34px;border:1px solid #C9D3C5;border-radius:8px;padding:0 6px;font:500 13px Inter,sans-serif;background:#FFFFFF;max-width:220px"><option value="All">All items</option><sc-for list="{{ chartOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+            </div>
+            <div style="display:flex;gap:6px">
+              <div style="display:flex;flex-direction:column;justify-content:space-between;height:180px;font-size:11px;color:#5A6656;text-align:right;min-width:22px"><span>{{ feedMaxLabel }}</span><span>{{ feedMidLabel }}</span><span>0</span></div>
+              <svg role="img" aria-label="{{ feedAria }}" viewBox="0 0 400 180" preserveAspectRatio="none" style="flex:1;min-width:0;height:180px;display:block;overflow:visible">
+                <defs>
+                  <linearGradient id="fade0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#1F5F3A;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#1F5F3A;stop-opacity:0"></stop></linearGradient>
+                  <linearGradient id="fade1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#3E6E9E;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#3E6E9E;stop-opacity:0"></stop></linearGradient>
+                  <linearGradient id="fade2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#E0A030;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#E0A030;stop-opacity:0"></stop></linearGradient>
+                  <linearGradient id="fade3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#8A4FA0;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#8A4FA0;stop-opacity:0"></stop></linearGradient>
+                  <linearGradient id="fade4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#B3261E;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#B3261E;stop-opacity:0"></stop></linearGradient>
+                  <linearGradient id="fade5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:#2B8C8C;stop-opacity:0.38"></stop><stop offset="100%" style="stop-color:#2B8C8C;stop-opacity:0"></stop></linearGradient>
+                </defs>
+                <line x1="0" y1="10" x2="400" y2="10" style="stroke:#EEF2EC;stroke-width:1;vector-effect:non-scaling-stroke"></line>
+                <line x1="0" y1="90" x2="400" y2="90" style="stroke:#EEF2EC;stroke-width:1;vector-effect:non-scaling-stroke"></line>
+                <line x1="0" y1="170" x2="400" y2="170" style="stroke:#C9D3C5;stroke-width:1;vector-effect:non-scaling-stroke"></line>
+                <sc-for list="{{ feedSeries }}" as="f" hint-placeholder-count="2">
+                  <path d="{{ f.area }}" style="{{ f.areaStyle }}"></path>
+                  <path d="{{ f.line }}" style="{{ f.lineStyle }}"></path>
+                </sc-for>
+              </svg>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-left:28px;font-size:12px;color:#5A6656"><sc-for list="{{ feedDays }}" as="d" hint-placeholder-count="3"><span style="text-align:center">{{ d.date }}<b style="display:block;color:#1A2118">{{ d.total }}</b></span></sc-for></div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#5A6656"><sc-for list="{{ feedLegend }}" as="l" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:5px"><span style="{{ l.swatch }}"></span>{{ l.name }}</span></sc-for><span>{{ chartNote }}</span></div>
+          </div>
+        </div>
+        <span style="font-size:12px;color:#5A6656">Feed used today across the farm: <b>{{ feedToday }}</b> · saving a daily log deducts feed automatically.</span>
+      </section>
+
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:17px">Performance by house <span style="font-size:13px;font-weight:500;color:#5A6656">· goal weight is editable</span></h2>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:820px">
+            <thead><tr style="text-align:left;color:#5A6656;border-bottom:1px solid #E1E6DE"><th style="padding:8px 6px">House · batch</th><th style="padding:8px 6px">Day</th><th style="padding:8px 6px">Birds alive</th><th style="padding:8px 6px">Mortality</th><th style="padding:8px 6px">Avg wt</th><th style="padding:8px 6px">Goal wt (kg)</th><th style="padding:8px 6px">Progress to goal</th><th style="padding:8px 6px">Expenses</th><th style="padding:8px 6px">Cost / bird</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ perf }}" as="p" hint-placeholder-count="3">
+                <tr style="border-bottom:1px solid #EEF2EC">
+                  <td style="padding:10px 6px;font-weight:600">{{ p.name }}</td><td style="padding:10px 6px">{{ p.day }}</td><td style="padding:10px 6px">{{ p.birds }}</td><td style="padding:10px 6px">{{ p.mort }}</td><td style="padding:10px 6px;font-weight:600">{{ p.weight }}</td>
+                  <td style="padding:6px"><input type="text" value="{{ p.goal }}" onChange="{{ p.setGoal }}" aria-label="Goal weight" style="width:64px;height:34px;border:1px solid #C9D3C5;border-radius:8px;padding:0 8px;font:600 13px Inter,sans-serif"></td>
+                  <td style="padding:10px 6px"><span style="display:flex;align-items:center;gap:8px"><span style="display:block;width:90px;height:8px;background:#E6ECE3;border-radius:4px;overflow:hidden"><span style="{{ p.barStyle }}"></span></span><span>{{ p.pct }}</span></span></td>
+                  <td style="padding:10px 6px">{{ p.exp }}</td><td style="padding:10px 6px">{{ p.cpb }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showHouses }}" hint-placeholder-val="{{ true }}">
+      <section style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+          <h2 style="margin:0;font-size:17px">Houses &amp; batches <span style="font-size:13px;font-weight:500;color:#5A6656">· {{ houseCount }} houses · click one</span></h2>
+          <button onClick="{{ addHouse }}" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 13px Inter,sans-serif;cursor:pointer">+ Add house</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <sc-for list="{{ houses }}" as="h" hint-placeholder-count="4">
+            <button onClick="{{ h.pick }}" style="{{ h.cardStyle }}">
+              <span style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:15px;font-weight:700">{{ h.heading }}</span><span style="{{ h.pillStyle }}">{{ h.pill }}</span></span>
+              <span style="display:block;height:6px;background:#E6ECE3;border-radius:3px;overflow:hidden"><span style="{{ h.barStyle }}"></span></span>
+              <span style="display:flex;justify-content:space-between;font-size:12px;color:#5A6656"><span>{{ h.dayText }}</span><span>{{ h.birdText }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+      <section style="background:#FFFFFF;border-radius:14px;padding:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:12px;color:#5A6656">Selected</span>
+          <span style="font-size:20px;font-weight:700">{{ sel.heading }}</span>
+          <span style="font-size:13px;color:#5A6656">{{ sel.detail }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+          <sc-if value="{{ sel.empty }}" hint-placeholder-val="{{ false }}">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Chicks placed<input type="text" value="{{ fChicks }}" onChange="{{ setChicks }}" style="width:110px;height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif"></label>
+            <button onClick="{{ startBatch }}" style="height:44px;padding:0 18px;border-radius:10px;border:none;background:#1F5F3A;color:#FFFFFF;font:600 14px Inter,sans-serif;cursor:pointer">Start {{ nextBatchName }}</button>
+            <button onClick="{{ askRemoveHouse }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid #B3261E;background:#FFFFFF;color:#B3261E;font:600 14px Inter,sans-serif;cursor:pointer">Remove house</button>
+          </sc-if>
+          <sc-if value="{{ sel.active }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ goLog }}" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 14px Inter,sans-serif;cursor:pointer">Log today</button>
+            <button onClick="{{ askEndBatch }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid #B3261E;background:#FFFFFF;color:#B3261E;font:600 14px Inter,sans-serif;cursor:pointer">End / remove batch</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="flex:1 1 100%;background:#FDE2DF;border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+            <span style="font-size:14px;color:#8A1F14;font-weight:600">{{ confirmText }}</span>
+            <div style="display:flex;gap:8px">
+              <button onClick="{{ cancelConfirm }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #C9D3C5;background:#FFFFFF;font:600 13px Inter,sans-serif;cursor:pointer">Cancel</button>
+              <button onClick="{{ doConfirm }}" style="height:40px;padding:0 14px;border-radius:8px;border:none;background:#B3261E;color:#FFFFFF;font:600 13px Inter,sans-serif;cursor:pointer">{{ confirmBtn }}</button>
+            </div>
+          </div>
+        </sc-if>
+        <span style="flex:1 1 100%;font-size:12px;color:#1F5F3A;font-weight:600">{{ houseMsg }}</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showLogs }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <section style="flex:2 1 460px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Today's daily logs</h2>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:520px">
+              <thead><tr style="text-align:left;color:#5A6656;border-bottom:1px solid #E1E6DE"><th style="padding:8px 6px">House</th><th style="padding:8px 6px">Logged by</th><th style="padding:8px 6px">Feed used (sacks)</th><th style="padding:8px 6px">Water (L)</th><th style="padding:8px 6px">Deaths</th><th style="padding:8px 6px">Max °C</th><th style="padding:8px 6px">Avg wt (kg)</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ logRows }}" as="r" hint-placeholder-count="3">
+                  <tr style="border-bottom:1px solid #EEF2EC"><td style="padding:10px 6px;font-weight:600">{{ r.house }}</td><td style="{{ r.byStyle }}">{{ r.by }}</td><td style="padding:10px 6px">{{ r.feed }}</td><td style="padding:10px 6px">{{ r.water }}</td><td style="padding:10px 6px">{{ r.deaths }}</td><td style="padding:10px 6px">{{ r.temp }}</td><td style="padding:10px 6px;font-weight:600">{{ r.weight }}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <sc-if value="{{ isLogs }}" hint-placeholder-val="{{ false }}">
+          <section style="flex:1 1 300px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <h2 style="margin:0;font-size:17px">Add daily log</h2>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">House
+              <select value="{{ fHouse }}" onChange="{{ setHouse }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#FFFFFF"><sc-for list="{{ activeNames }}" as="n" hint-placeholder-count="3"><option value="{{ n }}">{{ n }}</option></sc-for></select></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Logged by
+              <select value="{{ fBy }}" onChange="{{ setBy }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#FFFFFF"><sc-for list="{{ workerNames }}" as="n" hint-placeholder-count="3"><option value="{{ n }}">{{ n }}</option></sc-for></select></label>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Water (L)<input type="text" value="{{ fWater }}" onChange="{{ setWater }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Deaths<input type="text" value="{{ fDeaths }}" onChange="{{ setDeaths }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Max °C<input type="text" value="{{ fTemp }}" onChange="{{ setTemp }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+            </div>
+            <div style="border:1px solid #E1E6DE;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+              <span style="font-size:13px;font-weight:700">Consumption today</span>
+              <span style="font-size:11px;color:#5A6656">Pick feed, medication or supplies in stock for {{ fHouse }} or shared storage. Anything new must be added in Inventory first. Tools are not consumed.</span>
+              <sc-if value="{{ noStock }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;color:#8A1F14;font-weight:600">Nothing in stock for this house. Add or receive items in Inventory first.</span>
+              </sc-if>
+              <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="1">
+                <div style="display:flex;gap:6px;align-items:flex-end">
+                  <label style="flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656;min-width:0">Item
+                    <select value="{{ ln.item }}" onChange="{{ ln.setItem }}" style="height:40px;border:1px solid #C9D3C5;border-radius:8px;padding:0 6px;font:500 13px Inter,sans-serif;background:#FFFFFF;min-width:0"><option value="">Select from inventory…</option><sc-for list="{{ availOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+                  <label style="width:84px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">{{ ln.unitLabel }}<input type="text" value="{{ ln.qty }}" onChange="{{ ln.setQty }}" style="height:40px;border:1px solid #C9D3C5;border-radius:8px;padding:0 8px;font:600 13px Inter,sans-serif;min-width:0"></label>
+                  <button aria-label="Remove line" onClick="{{ ln.remove }}" style="width:40px;height:40px;border-radius:8px;border:1px solid #C9D3C5;background:#FFFFFF;color:#B3261E;cursor:pointer;font-size:16px">×</button>
+                </div>
+              </sc-for>
+              <button onClick="{{ addLine }}" style="align-self:flex-start;height:36px;padding:0 12px;border-radius:8px;border:1px dashed #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 12px Inter,sans-serif;cursor:pointer">+ Add another item</button>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Average weight (kg per bird)
+              <input type="text" value="{{ fWeight }}" onChange="{{ setWeight }}" placeholder="{{ weightHint }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif">
+              <span style="font-size:11px;color:#5A6656">Weigh a sample (e.g. 50 birds from different spots) and enter the average. Optional on days you don't weigh.</span></label>
+            <button onClick="{{ saveLog }}" style="height:48px;border:none;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font:600 15px Inter,sans-serif;cursor:pointer">Save log</button>
+            <span style="font-size:12px;color:#1F5F3A;font-weight:600">{{ logMsg }}</span>
+          </section>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showTasks }}" hint-placeholder-val="{{ true }}">
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0 0 6px;font-size:17px">Upcoming tasks <span style="font-size:13px;font-weight:500;color:#5A6656">· {{ tasksLeft }} left</span></h2>
+        <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="4">
+          <label style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF2EC;cursor:pointer">
+            <input type="checkbox" checked="{{ t.done }}" onChange="{{ t.toggle }}" style="width:20px;height:20px;accent-color:#1F5F3A;flex:none">
+            <span style="font-size:11px;font-weight:700;padding:4px 6px;border-radius:6px;background:#EEF2EC;flex:none;min-width:44px;text-align:center">{{ t.date }}</span>
+            <span style="{{ t.textStyle }}">{{ t.title }} · {{ t.house }}</span>
+          </label>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isSales }}" hint-placeholder-val="{{ false }}">
+      <section style="background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0 0 6px;font-size:17px">Sales · Batch 06 &amp; 07</h2>
+        <sc-for list="{{ sales }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EEF2EC">
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ s.buyer }}</span><span style="font-size:12px;color:#5A6656">{{ s.heads }} heads · {{ s.kg }} kg live · ₱ [PRICE]/kg</span></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="{{ s.pillStyle }}">{{ s.status }}</span>
+              <sc-if value="{{ s.canPay }}" hint-placeholder-val="{{ true }}"><button onClick="{{ s.pay }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #1F5F3A;background:#FFFFFF;color:#1F5F3A;font:600 13px Inter,sans-serif;cursor:pointer">Mark paid</button></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showLowStock }}" hint-placeholder-val="{{ false }}">
+      <section style="background:#FDE2DF;border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:700;color:#8A1F14">Low stock · {{ lowCount }} items</span><span style="font-size:13px;color:#8A1F14">{{ lowList }}</span></div>
+        <button onClick="{{ goInventory }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid #8A1F14;background:#FFFFFF;color:#8A1F14;font:600 13px Inter,sans-serif;cursor:pointer">Open inventory</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isInventory }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <section style="flex:3 1 560px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between">
+            <h2 style="margin:0;font-size:17px">Inventory · {{ invShown }} items</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Location
+                <select value="{{ invHouse }}" onChange="{{ setInvHouse }}" style="height:40px;border:1px solid #C9D3C5;border-radius:8px;padding:0 8px;font:500 13px Inter,sans-serif;background:#FFFFFF"><option value="All">All locations</option><sc-for list="{{ locations }}" as="n" hint-placeholder-count="4"><option value="{{ n }}">{{ n }}</option></sc-for></select></label>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Category
+                <select value="{{ invCat }}" onChange="{{ setInvCat }}" style="height:40px;border:1px solid #C9D3C5;border-radius:8px;padding:0 8px;font:500 13px Inter,sans-serif;background:#FFFFFF"><option value="All">All categories</option><option value="Feed">Feed</option><option value="Medication">Medication &amp; vaccines</option><option value="Supplies">Supplies</option><option value="Tools">Tools &amp; equipment</option></select></label>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:880px">
+              <thead><tr style="text-align:left;color:#5A6656;border-bottom:1px solid #E1E6DE"><th style="padding:8px 6px">Brand name</th><th style="padding:8px 6px">Category</th><th style="padding:8px 6px">Quantity</th><th style="padding:8px 6px">Assigned to</th><th style="padding:8px 6px">Used</th><th style="padding:8px 6px">Days left</th><th style="padding:8px 6px">Status</th><th style="padding:8px 6px"><span style="position:absolute;left:-9999px">Remove</span></th></tr></thead>
+              <tbody>
+                <sc-for list="{{ invRows }}" as="it" hint-placeholder-count="6">
+                  <tr style="border-bottom:1px solid #EEF2EC">
+                    <td style="padding:8px 6px"><span style="display:block;font-weight:600">{{ it.name }}</span><span style="font-size:11px;color:#5A6656">{{ it.note }}</span></td>
+                    <td style="padding:8px 6px">{{ it.cat }}</td>
+                    <td style="padding:8px 6px"><span style="font-weight:700">{{ it.qty }}</span> <span style="font-size:12px;color:#5A6656">{{ it.unit }}</span></td>
+                    <td style="padding:8px 6px"><select value="{{ it.house }}" onChange="{{ it.move }}" aria-label="Assigned to" style="height:36px;border:1px solid #C9D3C5;border-radius:8px;padding:0 6px;font:500 13px Inter,sans-serif;background:#FFFFFF"><sc-for list="{{ locations }}" as="n" hint-placeholder-count="4"><option value="{{ n }}">{{ n }}</option></sc-for></select></td>
+                    <td style="padding:8px 6px"><span style="display:block">{{ it.used }}</span><span style="font-size:11px;color:#5A6656">{{ it.rate }}</span></td>
+                    <td style="{{ it.daysStyle }}">{{ it.daysLeft }}</td>
+                    <td style="padding:8px 6px"><span style="{{ it.pillStyle }}">{{ it.status }}</span></td>
+                    <td style="padding:8px 6px"><button onClick="{{ it.remove }}" style="height:32px;padding:0 10px;border-radius:8px;border:none;background:transparent;color:#B3261E;font:600 12px Inter,sans-serif;cursor:pointer">Remove</button></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section style="flex:1 1 280px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Step 1 · Add a new item</h2>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Brand name<input type="text" value="{{ iName }}" onChange="{{ setIName }}" placeholder="Brand on the sack, bottle or box" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif"></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Category
+            <select value="{{ iCat }}" onChange="{{ setICat }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#FFFFFF"><option value="Feed">Feed</option><option value="Medication">Medication &amp; vaccines</option><option value="Supplies">Supplies</option><option value="Tools">Tools &amp; equipment</option></select></label>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Quantity<input type="text" value="{{ iQty }}" onChange="{{ setIQty }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Unit<input type="text" value="{{ iUnit }}" onChange="{{ setIUnit }}" placeholder="sacks, vials, pcs" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;min-width:0"></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Warn when below<input type="text" value="{{ iMin }}" onChange="{{ setIMin }}" placeholder="0" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Expiry (meds)<input type="text" value="{{ iExp }}" onChange="{{ setIExp }}" placeholder="e.g. Mar 2027" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;min-width:0"></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Assign to
+            <select value="{{ iHouse }}" onChange="{{ setIHouse }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#FFFFFF"><sc-for list="{{ locations }}" as="n" hint-placeholder-count="4"><option value="{{ n }}">{{ n }}</option></sc-for></select></label>
+          <button onClick="{{ addItem }}" style="height:48px;border:none;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font:600 15px Inter,sans-serif;cursor:pointer">Add to inventory</button>
+          <span style="font-size:12px;color:#1F5F3A;font-weight:600">{{ invMsg }}</span>
+        </section>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <section style="flex:1 1 300px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Step 2 · Receive stock</h2>
+          <span style="font-size:12px;color:#5A6656">When a delivery arrives, add it to an existing item. Usage is recorded only through the daily log.</span>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Item
+            <select value="{{ uItem }}" onChange="{{ setUItem }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 8px;font:500 14px Inter,sans-serif;background:#FFFFFF"><sc-for list="{{ itemOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></label>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Quantity received<input type="text" value="{{ uQty }}" onChange="{{ setUQty }}" placeholder="0" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:600 14px Inter,sans-serif;min-width:0"></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Received by
+              <select value="{{ uBy }}" onChange="{{ setUBy }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 8px;font:500 14px Inter,sans-serif;background:#FFFFFF;min-width:0"><sc-for list="{{ workerNames }}" as="n" hint-placeholder-count="3"><option value="{{ n }}">{{ n }}</option></sc-for></select></label>
+          </div>
+          <button onClick="{{ receiveStock }}" style="height:46px;border:none;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font:600 15px Inter,sans-serif;cursor:pointer">Add to stock</button>
+          <span style="font-size:12px;color:#1F5F3A;font-weight:600">{{ usageMsg }}</span>
+        </section>
+        <section style="flex:2 1 460px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Stock movements <span style="font-size:13px;font-weight:500;color:#5A6656">· received and used</span></h2>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px">
+              <thead><tr style="text-align:left;color:#5A6656;border-bottom:1px solid #E1E6DE"><th style="padding:8px 6px">Date</th><th style="padding:8px 6px">Item</th><th style="padding:8px 6px">House</th><th style="padding:8px 6px">Used</th><th style="padding:8px 6px">By</th><th style="padding:8px 6px">Source</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ usageRows }}" as="u" hint-placeholder-count="5">
+                  <tr style="border-bottom:1px solid #EEF2EC"><td style="padding:8px 6px">{{ u.date }}</td><td style="padding:8px 6px;font-weight:600">{{ u.item }}</td><td style="padding:8px 6px">{{ u.house }}</td><td style="padding:8px 6px">{{ u.qtyText }}</td><td style="padding:8px 6px">{{ u.by }}</td><td style="padding:8px 6px"><span style="{{ u.srcStyle }}">{{ u.source }}</span></td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isWorkers }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <section style="flex:2 1 400px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px">
+          <h2 style="margin:0 0 6px;font-size:17px">Workers &amp; staff · {{ workerCount }}</h2>
+          <sc-for list="{{ workers }}" as="w" hint-placeholder-count="4">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #EEF2EC"><span style="font-size:14px;font-weight:600">{{ w.name }}</span><span style="font-size:12px;color:#5A6656">{{ w.role }}</span></div>
+          </sc-for>
+        </section>
+        <section style="flex:1 1 280px;min-width:0;background:#FFFFFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Add a worker</h2>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Full name<input type="text" value="{{ wName }}" onChange="{{ setWName }}" placeholder="e.g. Mario Garcia" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif"></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6656">Role
+            <select value="{{ wRole }}" onChange="{{ setWRole }}" style="height:44px;border:1px solid #C9D3C5;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#FFFFFF"><option value="Caretaker">Caretaker</option><option value="Helper">Helper</option><option value="Supervisor">Supervisor</option><option value="Bookkeeper">Bookkeeper</option></select></label>
+          <button onClick="{{ addWorker }}" style="height:48px;border:none;border-radius:10px;background:#1F5F3A;color:#FFFFFF;font:600 15px Inter,sans-serif;cursor:pointer">Save worker</button>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2550}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      view: 'overview', ovHouse: 'All', chartItem: 'All', selected: 2, logMsg: '', confirm: null, houseMsg: '', nextBatch: 9, fChicks: '5000',
+      houses: [
+        { id: 1, batch: 'Batch 08', day: 9, birds: 4960, placed: 5000, weight: 0.33, weighedDay: 9, goal: 2.2, wlog: [{ d: 1, w: 0.055 }, { d: 5, w: 0.17 }, { d: 9, w: 0.33 }] },
+        { id: 2, batch: 'Batch 07', day: 23, birds: 4872, placed: 5000, weight: 1.02, weighedDay: 23, goal: 2.2, wlog: [{ d: 1, w: 0.055 }, { d: 7, w: 0.25 }, { d: 14, w: 0.59 }, { d: 21, w: 0.86 }, { d: 23, w: 1.02 }] },
+        { id: 3, batch: 'Batch 06', day: 42, birds: 4805, placed: 5000, weight: 2.05, weighedDay: 40, goal: 2.2, wlog: [{ d: 1, w: 0.055 }, { d: 7, w: 0.26 }, { d: 14, w: 0.62 }, { d: 21, w: 0.88 }, { d: 28, w: 1.28 }, { d: 35, w: 1.76 }, { d: 40, w: 2.05 }] },
+        { id: 4, batch: null, day: 0, birds: 0, placed: 0, weight: 0, weighedDay: 0, goal: 2.2 }
+      ],
+      logs: [
+        { house: 'House 1', by: 'Rhea Santos', feed: '4', water: '410', deaths: '1', temp: '32', weight: '0.33' },
+        { house: 'House 2', by: 'Jun Dela Cruz', feed: '9', water: '860', deaths: '3', temp: '34', weight: '1.02' }
+      ],
+      tasks: [
+        { date: 'Today', title: 'Switch to Finisher feed', house: 'House 2', done: false },
+        { date: 'Dec 3', title: 'Harvest: confirm buyer & truck', house: 'House 3', done: false },
+        { date: 'Dec 5', title: 'Clean & disinfect', house: 'House 4', done: true },
+        { date: 'Dec 7', title: 'Gumboro vaccine, drinking water', house: 'House 1', done: false }
+      ],
+      sales: [
+        { buyer: '[Integrator / dressing plant]', heads: '2,500', kg: '5,480', status: 'Paid' },
+        { buyer: '[Local trader]', heads: '600', kg: '1,320', status: 'Partial' },
+        { buyer: '[Lechon manok stall]', heads: '100', kg: '225', status: 'Unpaid' }
+      ],
+      workers: [
+        { name: 'Jun Dela Cruz', role: 'Caretaker' }, { name: 'Rhea Santos', role: 'Caretaker' },
+        { name: 'Bong Reyes', role: 'Helper' }, { name: 'Liza Mendoza', role: 'Bookkeeper' }
+      ],
+      fHouse: 'House 3', fBy: 'Jun Dela Cruz', lines: [{ item: '', qty: '' }], fWater: '', fDeaths: '', fTemp: '', fWeight: '',
+      wName: '', wRole: 'Caretaker',
+      inventory: [
+        { name: '[Brand] Finisher', cat: 'Feed', qty: 42, unit: 'sacks (50 kg)', house: 'House 2', min: 20, exp: '' },
+        { name: '[Brand] Starter', cat: 'Feed', qty: 12, unit: 'sacks (50 kg)', house: 'House 1', min: 15, exp: '' },
+        { name: '[Brand] Booster', cat: 'Feed', qty: 30, unit: 'sacks (50 kg)', house: 'Storage (shared)', min: 10, exp: '' },
+        { name: '[Brand] Gumboro (IBD) vaccine', cat: 'Medication', qty: 5, unit: 'vials', house: 'House 1', min: 2, exp: '[Expiry]' },
+        { name: '[Brand] Electrolytes + vitamins', cat: 'Medication', qty: 2, unit: 'kg', house: 'House 2', min: 3, exp: '[Expiry]' },
+        { name: '[Brand] Disinfectant', cat: 'Supplies', qty: 20, unit: 'L', house: 'Storage (shared)', min: 10, exp: '' },
+        { name: '[Supplier] Rice hull litter', cat: 'Supplies', qty: 60, unit: 'sacks', house: 'House 4', min: 40, exp: '' },
+        { name: '[Brand] Hanging feeders', cat: 'Tools', qty: 80, unit: 'pcs', house: 'House 3', min: 0, exp: '' },
+        { name: '[Brand] Weighing scale', cat: 'Tools', qty: 1, unit: 'pc', house: 'Storage (shared)', min: 0, exp: '' }
+      ],
+      invHouse: 'All', invCat: 'All', invMsg: '',
+      expenses: [
+        { house: 'House 1', batch: 'Batch 08', cat: 'Chicks', amount: 200000 }, { house: 'House 1', batch: 'Batch 08', cat: 'Feed', amount: 60000 },
+        { house: 'House 1', batch: 'Batch 08', cat: 'Medication & vaccines', amount: 8000 }, { house: 'House 1', batch: 'Batch 08', cat: 'Labor', amount: 9000 },
+        { house: 'House 1', batch: 'Batch 08', cat: 'Power & fuel', amount: 4000 },
+        { house: 'House 2', batch: 'Batch 07', cat: 'Chicks', amount: 200000 }, { house: 'House 2', batch: 'Batch 07', cat: 'Feed', amount: 190000 },
+        { house: 'House 2', batch: 'Batch 07', cat: 'Medication & vaccines', amount: 15000 }, { house: 'House 2', batch: 'Batch 07', cat: 'Labor', amount: 18000 },
+        { house: 'House 2', batch: 'Batch 07', cat: 'Power & fuel', amount: 9000 }, { house: 'House 2', batch: 'Batch 07', cat: 'Litter & supplies', amount: 12000 },
+        { house: 'House 3', batch: 'Batch 06', cat: 'Chicks', amount: 200000 }, { house: 'House 3', batch: 'Batch 06', cat: 'Feed', amount: 340000 },
+        { house: 'House 3', batch: 'Batch 06', cat: 'Medication & vaccines', amount: 18000 }, { house: 'House 3', batch: 'Batch 06', cat: 'Labor', amount: 25000 },
+        { house: 'House 3', batch: 'Batch 06', cat: 'Power & fuel', amount: 14000 }, { house: 'House 3', batch: 'Batch 06', cat: 'Litter & supplies', amount: 12000 }
+      ],
+      eHouse: 'House 2', eCat: 'Feed', eAmt: '', eNote: '', expMsg: '',
+      usage: [
+        { date: 'Nov 24', item: '[Brand] Finisher', house: 'House 2', qty: 6.5, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 24', item: '[Brand] Starter', house: 'House 1', qty: 2.5, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 25', item: '[Brand] Finisher', house: 'House 2', qty: 7, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 25', item: '[Brand] Starter', house: 'House 1', qty: 3, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 25', item: '[Brand] Disinfectant', house: 'House 1', qty: 1, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 26', item: '[Brand] Electrolytes + vitamins', house: 'House 2', qty: 0.4, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 26', item: '[Brand] Finisher', house: 'House 2', qty: 7.5, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 26', item: '[Brand] Starter', house: 'House 1', qty: 3, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 27', item: '[Brand] Finisher', house: 'House 2', qty: 8, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 27', item: '[Brand] Starter', house: 'House 1', qty: 3.5, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 27', item: '[Brand] Finisher', house: 'House 2', qty: 60, by: 'Liza Mendoza', source: 'Stock in', type: 'in' },
+        { date: 'Nov 28', item: '[Brand] Finisher', house: 'House 2', qty: 8, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 28', item: '[Brand] Starter', house: 'House 1', qty: 4, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 28', item: '[Brand] Disinfectant', house: 'House 2', qty: 1.5, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 28', item: '[Brand] Electrolytes + vitamins', house: 'House 2', qty: 0.5, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 29', item: '[Brand] Finisher', house: 'House 2', qty: 9, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Nov 29', item: '[Brand] Starter', house: 'House 1', qty: 4, by: 'Rhea Santos', source: 'Daily log' },
+        { date: 'Nov 29', item: '[Brand] Electrolytes + vitamins', house: 'House 2', qty: 0.5, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Today', item: '[Brand] Finisher', house: 'House 2', qty: 9, by: 'Jun Dela Cruz', source: 'Daily log' },
+        { date: 'Today', item: '[Brand] Starter', house: 'House 1', qty: 4, by: 'Rhea Santos', source: 'Daily log' }
+      ],
+      uItem: '0', uQty: '', uBy: 'Jun Dela Cruz', usageMsg: '',
+      iName: '', iCat: 'Feed', iQty: '', iUnit: '', iMin: '', iExp: '', iHouse: 'Storage (shared)'
+    };
+  }
+
+  phase(d) { return d <= 10 ? 'Booster' : d <= 21 ? 'Starter' : 'Finisher'; }
+
+  // Reference body weights (kg) for Cobb broilers, Fortaleza, Nicolas & Bradecina (2025), SAJAAS 5(1), Table 2.
+  // "ref" = control group A1 mean (plain drinking water); "best" = best group A2 mean (butterfly pea fermented juice).
+  // Day 1 = placement weight of 50-60 g reported in the study (midpoint 55 g). No reference after Day 35.
+  refTable() { return [{ d: 1, ref: 0.055, best: 0.055 }, { d: 7, ref: 0.2605, best: 0.26817 }, { d: 14, ref: 0.60667, best: 0.65 }, { d: 21, ref: 0.84667, best: 0.975 }, { d: 28, ref: 1.24333, best: 1.45 }, { d: 35, ref: 1.72833, best: 1.94833 }]; }
+  refAt(day, key) {
+    const t = this.refTable();
+    if (day < 1 || day > 35) return null;
+    for (let i = 1; i < t.length; i++) {
+      if (day <= t[i].d) { const a = t[i - 1], b = t[i]; return a[key] + ((day - a.d) / (b.d - a.d)) * (b[key] - a[key]); }
+    }
+    return null;
+  }
+
+  saveLog() {
+    const s = this.state;
+    const deaths = parseInt(s.fDeaths, 10) || 0;
+    const num = parseInt(s.fHouse.replace('House ', ''), 10);
+    const w = parseFloat(s.fWeight);
+    const hasW = w > 0 && w < 6;
+    if (s.fWeight && !hasW) { this.setState({ logMsg: 'Average weight should be in kg, e.g. 1.25' }); return; }
+    const filled = s.lines.filter((l) => l.item !== '' || l.qty !== '');
+    const need = {};
+    for (const l of filled) {
+      const q = parseFloat(l.qty);
+      if (l.item === '') { this.setState({ logMsg: 'Choose an inventory item for each consumption line.' }); return; }
+      if (!(q > 0)) { this.setState({ logMsg: 'Enter how much of ' + s.inventory[+l.item].name + ' was used.' }); return; }
+      need[l.item] = (need[l.item] || 0) + q;
+    }
+    for (const k of Object.keys(need)) {
+      const it = s.inventory[+k];
+      if (need[k] > it.qty) { this.setState({ logMsg: 'Not enough ' + it.name + ': only ' + it.qty + ' ' + it.unit + ' in stock.' }); return; }
+    }
+    const inventory = s.inventory.map((x, j) => need[j] ? { ...x, qty: +(x.qty - need[j]).toFixed(2) } : x);
+    const usage = s.usage.concat(Object.keys(need).map((k) => ({ date: 'Today', item: s.inventory[+k].name, house: s.fHouse, qty: need[k], by: s.fBy, source: 'Daily log', type: 'use' })));
+    const feedSacks = Object.keys(need).filter((k) => s.inventory[+k].cat === 'Feed').reduce((a, k) => a + need[k], 0);
+    const logs = s.logs.filter((l) => l.house !== s.fHouse).concat([{ house: s.fHouse, by: s.fBy, feed: String(+feedSacks.toFixed(2)), water: s.fWater || '0', deaths: String(deaths), temp: s.fTemp || '—', weight: hasW ? w.toFixed(2) : '—' }]);
+    const houses = s.houses.map((h) => h.id === num ? { ...h, birds: Math.max(0, h.birds - deaths), weight: hasW ? w : h.weight, weighedDay: hasW ? h.day : h.weighedDay, wlog: hasW ? (h.wlog || []).filter((p) => p.d !== h.day).concat([{ d: h.day, w }]) : h.wlog } : h);
+    const n = Object.keys(need).length;
+    this.setState({ logs, houses, inventory, usage, lines: [{ item: '', qty: '' }], fWater: '', fDeaths: '', fTemp: '', fWeight: '', logMsg: 'Saved for ' + s.fHouse + (hasW ? ' · avg weight ' + w.toFixed(2) + ' kg' : '') + (n ? ' · ' + n + ' item' + (n > 1 ? 's' : '') + ' deducted from inventory' : ' · no consumption recorded') + '.' });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const go = (v) => () => this.setState({ view: v, logMsg: '' });
+    const labels = [['overview', 'Overview'], ['houses', 'Houses & batches'], ['logs', 'Daily logs'], ['schedule', 'Schedule'], ['inventory', 'Inventory'], ['sales', 'Sales & buyers'], ['workers', 'Workers']];
+    const navBase = 'text-align:left;padding:10px;border-radius:8px;border:none;font:14px Inter,sans-serif;cursor:pointer;';
+    const nav = labels.map(([k, l]) => ({ label: l, go: go(k), style: navBase + (s.view === k ? 'background:#2E7A4D;color:#FFFFFF;font-weight:600' : 'background:transparent;color:#E3F1E7') }));
+
+    const active = s.houses.filter((h) => h.batch);
+    const ovName = s.view === 'overview' && s.ovHouse !== 'All' && active.some((h) => 'House ' + h.id === s.ovHouse) ? s.ovHouse : 'All';
+    const scope = ovName === 'All' ? active : active.filter((h) => 'House ' + h.id === ovName);
+    const inScope = (house) => ovName === 'All' || house === ovName;
+    const alive = scope.reduce((a, h) => a + h.birds, 0);
+    const placed = scope.reduce((a, h) => a + h.placed, 0);
+    const houses = s.houses.map((h) => {
+      const sel = h.id === s.selected;
+      const near = h.batch && h.day >= 40;
+      const pc = !h.batch ? 'background:#EEF2EC;color:#5A6656' : near ? 'background:#FFF4E0;color:#6B3F00' : 'background:#BFDCC8;color:#16452A';
+      return {
+        pick: () => this.setState({ selected: h.id, confirm: null, houseMsg: '' }),
+        heading: 'House ' + h.id + (h.batch ? ' · ' + h.batch : ' · Empty'),
+        pill: !h.batch ? 'Ready' : near ? 'Harvest in ' + (45 - h.day) + 'd' : this.phase(h.day),
+        pillStyle: 'font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + pc,
+        barStyle: 'display:block;height:6px;width:' + Math.round((h.day / 45) * 100) + '%;background:' + (near ? '#9A5B00' : '#1F5F3A'),
+        dayText: h.batch ? 'Day ' + h.day + ' of 45 · ' + (h.weight ? h.weight.toFixed(2) + ' kg avg' : 'not weighed') : 'Cleaning & rest',
+        birdText: h.batch ? h.birds.toLocaleString() + ' birds · ' + (((h.placed - h.birds) / h.placed) * 100).toFixed(1) + '%' : 'Click to start',
+        cardStyle: 'flex:1 1 220px;text-align:left;font-family:Inter,sans-serif;color:#1A2118;background:#FFFFFF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;border:2px solid ' + (sel ? '#1F5F3A' : h.batch ? '#FFFFFF' : '#C9D3C5')
+      };
+    });
+    const sh = s.houses.find((h) => h.id === s.selected) || s.houses[0] || { id: 0, batch: null };
+    const none = !s.houses.length;
+    const sel = {
+      heading: none ? 'No houses yet' : 'House ' + sh.id + (sh.batch ? ' · ' + sh.batch : ' · Empty'),
+      detail: none ? 'Click "+ Add house" to add your first house.' : sh.batch ? 'Day ' + sh.day + ' of 45 · ' + this.phase(sh.day) + ' phase · ' + sh.birds.toLocaleString() + ' of ' + sh.placed.toLocaleString() + ' birds · avg weight ' + (sh.weight ? sh.weight.toFixed(2) + ' kg (weighed Day ' + sh.weighedDay + ')' : 'not recorded yet') : 'No birds. Start a batch when the house is clean, or remove the house.',
+      empty: !none && !sh.batch, active: !none && !!sh.batch
+    };
+    const nextBatchName = 'Batch ' + String(s.nextBatch).padStart(2, '0');
+    const confirmText = s.confirm === 'end' ? 'End ' + sh.batch + ' in House ' + sh.id + '? The house becomes empty and its daily logs for today are cleared.' : 'Remove House ' + sh.id + ' from the farm? This cannot be undone.';
+
+    const activeNames = active.map((h) => 'House ' + h.id);
+    const logRows = activeNames.map((n) => {
+      const l = s.logs.find((x) => x.house === n);
+      return l ? { ...l, weight: l.weight || '—', byStyle: 'padding:10px 6px' } : { house: n, by: 'Not logged yet', feed: '—', water: '—', deaths: '—', temp: '—', weight: '—', byStyle: 'padding:10px 6px;color:#9A5B00;font-weight:600' };
+    });
+    const weighed = scope.filter((h) => h.weight > 0);
+    const wBirds = weighed.reduce((a, h) => a + h.birds, 0);
+    const farmW = wBirds ? weighed.reduce((a, h) => a + h.weight * h.birds, 0) / wBirds : 0;
+    const liveKg = weighed.reduce((a, h) => a + h.weight * h.birds, 0);
+    const curHouse = s.houses.find((h) => 'House ' + h.id === s.fHouse);
+
+    const locations = ['Storage (shared)'].concat(s.houses.map((h) => 'House ' + h.id));
+    const isLow = (it) => it.min > 0 && it.qty <= it.min;
+    const catNames = { Feed: 'Feed', Medication: 'Medication', Supplies: 'Supplies', Tools: 'Tools' };
+    const setInv = (i, patch) => this.setState({ inventory: s.inventory.map((x, j) => j === i ? { ...x, ...patch } : x), invMsg: '' });
+    const invRows = s.inventory
+      .map((it, i) => ({ it, i }))
+      .filter(({ it }) => (s.invHouse === 'All' || it.house === s.invHouse) && (s.invCat === 'All' || it.cat === s.invCat))
+      .map(({ it, i }) => {
+        const uses = s.usage.filter((u) => u.type !== 'in' && u.item === it.name);
+        const total = uses.reduce((a, u) => a + u.qty, 0);
+        const days = new Set(uses.map((u) => u.date)).size;
+        const perDay = days ? total / days : 0;
+        const dl = perDay ? Math.floor(it.qty / perDay) : null;
+        return {
+        ...it, cat: catNames[it.cat],
+        used: total ? +total.toFixed(2) + ' ' + it.unit.split(' ')[0] : '—',
+        rate: perDay ? '≈ ' + +perDay.toFixed(1) + ' / day' : 'no usage yet',
+        daysLeft: dl === null ? '—' : dl + ' days',
+        daysStyle: 'padding:8px 6px;font-weight:600;' + (dl !== null && dl <= 3 ? 'color:#8A1F14' : dl !== null && dl <= 7 ? 'color:#9A5B00' : 'color:#1A2118'),
+        note: (it.min > 0 ? 'Warn below ' + it.min : 'No minimum') + (it.exp ? ' · expires ' + it.exp : ''),
+        status: isLow(it) ? 'Low stock' : 'OK',
+        pillStyle: 'font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + (isLow(it) ? 'background:#FDE2DF;color:#8A1F14' : 'background:#E3F1E7;color:#1F5F3A'),
+        move: (e) => setInv(i, { house: e.target.value }),
+        remove: () => this.setState({ inventory: s.inventory.filter((_, j) => j !== i), invMsg: it.name + ' removed.', uItem: '0' })
+      }; });
+    const lows = s.inventory.filter(isLow);
+
+    const peso = (n) => '₱' + Math.round(n).toLocaleString();
+    const expCats = ['Chicks', 'Feed', 'Medication & vaccines', 'Labor', 'Power & fuel', 'Litter & supplies', 'Other'];
+    const activeExp = s.expenses.filter((e) => scope.some((h) => 'House ' + h.id === e.house && h.batch === e.batch));
+    const totalExpN = activeExp.reduce((a, e) => a + e.amount, 0);
+    const maxCat = Math.max(1, ...expCats.map((c) => activeExp.filter((e) => e.cat === c).reduce((a, e) => a + e.amount, 0)));
+    const byCat = expCats.map((c) => {
+      const amt = activeExp.filter((e) => e.cat === c).reduce((a, e) => a + e.amount, 0);
+      return { name: c, amt, amount: peso(amt), pct: totalExpN ? Math.round((amt / totalExpN) * 100) + '%' : '0%', barStyle: 'display:block;height:10px;background:#1F5F3A;border-radius:5px;width:' + Math.round((amt / maxCat) * 100) + '%' };
+    }).filter((c) => c.amt > 0).sort((a, b) => b.amt - a.amt);
+    const goalAvg = scope.length ? scope.reduce((a, h) => a + (h.goal || 0) * h.birds, 0) / Math.max(1, alive) : 0;
+    const goalPct = goalAvg && farmW ? Math.min(100, Math.round((farmW / goalAvg) * 100)) : 0;
+    const perf = scope.map((h) => {
+      const name = 'House ' + h.id;
+      const hExp = activeExp.filter((e) => e.house === name).reduce((a, e) => a + e.amount, 0);
+      const pct = h.goal && h.weight ? Math.min(100, Math.round((h.weight / h.goal) * 100)) : 0;
+      return {
+        name: name + ' · ' + h.batch, day: h.day + ' / 45', birds: h.birds.toLocaleString(),
+        mort: (((h.placed - h.birds) / h.placed) * 100).toFixed(1) + '%',
+        weight: h.weight ? h.weight.toFixed(2) + ' kg' : '—', goal: String(h.goal),
+        setGoal: (e) => this.setState({ houses: s.houses.map((x) => x.id === h.id ? { ...x, goal: parseFloat(e.target.value) || 0 } : x) }),
+        pct: pct + '%', barStyle: 'display:block;height:8px;border-radius:4px;background:' + (pct >= 90 ? '#1F5F3A' : '#9A5B00') + ';width:' + pct + '%',
+        exp: peso(hExp), cpb: h.birds ? peso(hExp / h.birds) : '—'
+      };
+    });
+    const missing = logRows.filter((r) => r.by === 'Not logged yet').length;
+
+    const tasks = s.tasks.map((t, i) => ({ ...t, toggle: () => this.setState({ tasks: s.tasks.map((x, j) => j === i ? { ...x, done: !x.done } : x) }), textStyle: 'font-size:14px;' + (t.done ? 'color:#8A958A;text-decoration:line-through' : 'font-weight:600') }));
+    const pillFor = (st) => 'font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + (st === 'Paid' ? 'background:#E3F1E7;color:#1F5F3A' : st === 'Partial' ? 'background:#FFF4E0;color:#6B3F00' : 'background:#FDE2DF;color:#8A1F14');
+    const sales = s.sales.map((x, i) => ({ ...x, pillStyle: pillFor(x.status), canPay: x.status !== 'Paid', pay: () => this.setState({ sales: s.sales.map((y, j) => j === i ? { ...y, status: 'Paid' } : y) }) }));
+
+    const titles = { overview: 'Farm overview', houses: 'Houses & batches', logs: 'Daily logs', schedule: 'Schedule', inventory: 'Inventory', sales: 'Sales & buyers', workers: 'Workers & staff' };
+    const v = s.view;
+    return {
+      nav, title: titles[v], activeCount: active.length,
+      birdsAlive: alive.toLocaleString(), avgMort: placed ? (((placed - alive) / placed) * 100).toFixed(1) + '%' : '—',
+      logsDone: (activeNames.length - missing) + ' of ' + activeNames.length,
+      logsMissing: missing ? missing + ' house' + (missing > 1 ? 's' : '') + ' not logged yet' : 'All houses logged',
+      unpaidCount: s.sales.filter((x) => x.status !== 'Paid').length,
+      showHouses: v === 'houses', showLogs: v === 'logs', isLogs: v === 'logs', isOverview: v === 'overview', notOverview: v !== 'overview',
+      showTasks: v === 'schedule', isSales: v === 'sales', isWorkers: v === 'workers',
+      houses, sel, logRows, activeNames, tasks, sales,
+      tasksLeft: s.tasks.filter((t) => !t.done).length,
+      workers: s.workers, workerCount: s.workers.length, workerNames: s.workers.map((w) => w.name),
+      ...(() => {
+        const avail = s.inventory.map((it, i) => ({ it, i })).filter(({ it }) => (it.house === s.fHouse || it.house === 'Storage (shared)') && it.qty > 0 && it.cat !== 'Tools');
+        const setLine = (k, patch) => this.setState({ lines: s.lines.map((l, j) => j === k ? { ...l, ...patch } : l), logMsg: '' });
+        return {
+          noStock: avail.length === 0,
+          availOptions: avail.map(({ it, i }) => ({ value: String(i), label: it.name + ' · ' + (it.house === s.fHouse ? 'this house' : 'shared') + ' (' + it.qty + ' ' + it.unit.split(' ')[0] + ' left)' })),
+          lines: s.lines.map((l, k) => ({
+            item: l.item, qty: l.qty,
+            unitLabel: l.item !== '' && s.inventory[+l.item] ? 'Qty (' + s.inventory[+l.item].unit.split(' ')[0] + ')' : 'Qty',
+            setItem: (e) => setLine(k, { item: e.target.value }), setQty: (e) => setLine(k, { qty: e.target.value }),
+            remove: () => this.setState({ lines: s.lines.length > 1 ? s.lines.filter((_, j) => j !== k) : [{ item: '', qty: '' }] })
+          })),
+          addLine: () => this.setState({ lines: s.lines.concat([{ item: '', qty: '' }]) })
+        };
+      })(),
+      fHouse: s.fHouse, fBy: s.fBy, fWater: s.fWater, fDeaths: s.fDeaths, fTemp: s.fTemp, logMsg: s.logMsg,
+      placedText: 'of ' + placed.toLocaleString() + ' placed',
+      ...(() => {
+        const pos = (d) => ((d - 1) / 44) * 100;
+        const today = new Date(2026, 10, 30);
+        const fmt = (dt) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const marks = [[7, 'Day 7 · ND-IB vaccine'], [14, 'Day 14 · Gumboro (IBD) vaccine'], [21, 'Day 21 · ND booster'], [22, 'Day 22 · switch to Finisher'], [38, 'Day 38 · stop medication (withdrawal)'], [45, 'Day 45 · harvest']];
+        return {
+          tlTicks: [1, 10, 21, 30, 38, 45].map((d) => ({ label: 'D' + d, style: 'position:absolute;bottom:0;transform:translateX(-50%);left:' + pos(d) + '%' })),
+          tlEmpty: scope.length === 0,
+          ...(() => {
+            const colors = ['#1F5F3A', '#3E6E9E', '#E0A030', '#8A4FA0', '#B3261E', '#2B8C8C'];
+            const goal = scope.length ? Math.max(...scope.map((h) => h.goal || 0)) : 0;
+            const maxW = Math.max(0.5, goal, 1.95, ...scope.flatMap((h) => (h.wlog || []).map((p) => p.w)));
+            const top = Math.ceil((maxW * 1.05) / 0.25) * 0.25;
+            const x = (d) => (((d - 1) / 44) * 400);
+            const y = (w) => 310 - (w / top) * 300;
+            const withData = scope.filter((h) => (h.wlog || []).length);
+            const ci = (h) => (h.id - 1) % colors.length;
+            return {
+              wTop: String(top), wMid: String(+(top / 2).toFixed(2)),
+              wTicks: Array.from({ length: Math.round(top / 0.25) + 1 }, (_, i) => {
+                const v = +(i * 0.25).toFixed(2); const yy = y(v); const major = Math.abs(v - Math.round(v * 2) / 2) < 1e-9;
+                return { y: yy.toFixed(1), label: (major ? v.toFixed(1) : v.toFixed(2)) + (i === 0 ? '' : ' kg'),
+                  lineStyle: 'stroke:' + (i === 0 ? '#C9D3C5' : major ? '#E1E6DE' : '#F1F4EF') + ';stroke-width:1;vector-effect:non-scaling-stroke',
+                  labelStyle: 'position:absolute;right:0;transform:translateY(-50%);white-space:nowrap;top:' + ((yy / 320) * 100).toFixed(2) + '%;' + (major ? 'color:#1A2118;font-weight:600' : '') };
+              }),
+              refLine: 'M ' + this.refTable().map((r) => x(r.d).toFixed(1) + ' ' + y(r.ref).toFixed(1)).join(' L '),
+              refBand: 'M ' + this.refTable().map((r) => x(r.d).toFixed(1) + ' ' + y(r.best).toFixed(1)).join(' L ') + ' L ' + this.refTable().slice().reverse().map((r) => x(r.d).toFixed(1) + ' ' + y(r.ref).toFixed(1)).join(' L ') + ' Z',
+              refEndLeft: ((x(35) / 400) * 100).toFixed(2) + '%',
+              wCompare: scope.filter((h) => h.weight > 0).map((h) => {
+                const d = h.weighedDay; const ref = this.refAt(d, 'ref'); const best = this.refAt(d, 'best');
+                if (ref === null) {
+                  const r35 = this.refTable()[5];
+                  return { name: 'House ' + h.id + ' · ' + h.batch, day: 'D' + d, actual: h.weight.toFixed(2) + ' kg', ref: 'D35: ' + r35.ref.toFixed(2) + ' kg', pct: '—', status: h.weight >= r35.ref ? 'Above D35 reference' : 'Below D35 reference', note: 'Study only measured to Day 35', pillStyle: 'font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + (h.weight >= r35.ref ? 'background:#E3F1E7;color:#1F5F3A' : 'background:#FFF4E0;color:#6B3F00') };
+                }
+                const pct = Math.round((h.weight / ref) * 100);
+                const st = h.weight >= best ? ['Ahead of best result', 'background:#D9E2F2;color:#23395D'] : pct >= 95 ? ['On track', 'background:#E3F1E7;color:#1F5F3A'] : pct >= 85 ? ['Slightly behind', 'background:#FFF4E0;color:#6B3F00'] : ['Behind', 'background:#FDE2DF;color:#8A1F14'];
+                return { name: 'House ' + h.id + ' · ' + h.batch, day: 'D' + d, actual: h.weight.toFixed(2) + ' kg', ref: ref.toFixed(2) + ' kg (best ' + best.toFixed(2) + ')', pct: pct + '%', status: st[0], note: '', pillStyle: 'font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;' + st[1] };
+              }),
+              wGoalY: y(goal).toFixed(1), wGoalText: goal ? goal.toFixed(2) + ' kg' : '—',
+              wSeries: withData.map((h) => {
+                const pts = h.wlog.slice().sort((a, b) => a.d - b.d);
+                const line = 'M ' + pts.map((p) => x(p.d).toFixed(1) + ' ' + y(p.w).toFixed(1)).join(' L ');
+                return {
+                  line, area: line + ' L ' + x(pts[pts.length - 1].d).toFixed(1) + ' 310 L ' + x(pts[0].d).toFixed(1) + ' 310 Z',
+                  lineStyle: 'fill:none;stroke:' + colors[ci(h)] + ';stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke',
+                  areaStyle: 'fill:url(#fade' + ci(h) + ');stroke:none'
+                };
+              }),
+              wPoints: withData.flatMap((h) => h.wlog.map((p) => ({ title: 'House ' + h.id + ' · Day ' + p.d + ' · ' + p.w.toFixed(2) + ' kg', style: 'position:absolute;width:9px;height:9px;border-radius:5px;background:#FFFFFF;border:2px solid ' + colors[ci(h)] + ';box-sizing:border-box;transform:translate(-50%,-50%);left:' + ((x(p.d) / 400) * 100).toFixed(2) + '%;top:' + ((y(p.w) / 320) * 100).toFixed(2) + '%' }))),
+              wLegend: withData.map((h) => ({ name: 'House ' + h.id + ' · ' + h.weight.toFixed(2) + ' kg (D' + h.weighedDay + ')', swatch: 'width:16px;height:3px;border-radius:2px;background:' + colors[ci(h)] })),
+              wAria: 'Average weight by day of age: ' + withData.map((h) => 'House ' + h.id + ' ' + h.wlog.map((p) => 'day ' + p.d + ' ' + p.w + ' kg').join(', ')).join('; ')
+            };
+          })(),
+          timeline: scope.slice().sort((a, b) => b.day - a.day).map((h) => {
+            const left = 45 - h.day;
+            const hd = new Date(today.getTime() + left * 86400000);
+            const near = left <= 3;
+            return {
+              name: 'House ' + h.id + ' · ' + h.batch, day: h.day,
+              sub: this.phase(h.day) + ' · ' + (left > 0 ? left + ' days to go' : 'harvest day'),
+              harvest: fmt(hd), harvestStyle: 'font-size:14px;font-weight:700;color:' + (near ? '#9A5B00' : '#1A2118'),
+              aria: 'House ' + h.id + ' is on day ' + h.day + ' of 45, ' + this.phase(h.day) + ' phase, harvest around ' + fmt(hd),
+              doneStyle: 'position:absolute;left:0;top:8px;height:18px;border-radius:9px 0 0 9px;background:rgba(26,33,24,0.18);width:' + pos(h.day) + '%',
+              todayStyle: 'position:absolute;top:2px;bottom:2px;width:2px;background:#1A2118;transform:translateX(-1px);left:' + pos(h.day) + '%',
+              badgeStyle: 'position:absolute;top:-14px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#FFFFFF;background:#1A2118;border-radius:6px;padding:1px 6px;left:' + pos(h.day) + '%',
+              marks: marks.map(([d, t]) => ({ title: t + (d <= h.day ? ' (done)' : ' · ' + fmt(new Date(today.getTime() + (d - h.day) * 86400000))), style: 'position:absolute;top:12px;width:10px;height:10px;border-radius:5px;transform:translateX(-50%);box-sizing:border-box;left:' + pos(d) + '%;' + (d <= h.day ? 'background:#23395D;border:2px solid #23395D' : 'background:#FFFFFF;border:2px solid #23395D') }))
+            };
+          })
+        };
+      })(),
+      ovHouse: ovName, ovOptions: active.map((h) => ({ value: 'House ' + h.id, label: 'House ' + h.id + ' · ' + h.batch })),
+      setOvHouse: (e) => this.setState({ ovHouse: e.target.value }),
+      ovScopeText: ovName === 'All' ? 'Showing all ' + active.length + ' active houses' : 'Showing ' + ovName + ' · ' + scope[0].batch + ' · Day ' + scope[0].day + ' of 45',
+      farmGoal: goalAvg ? goalAvg.toFixed(2) + ' kg' : '—',
+      goalBarStyle: 'display:block;height:8px;border-radius:4px;background:#1F5F3A;width:' + goalPct + '%',
+      goalPctText: goalPct ? goalPct + '% of goal weight reached (bird-weighted)' : 'Record weights to track progress',
+      totalExp: peso(totalExpN), expCount: activeExp.length,
+      costPerBird: alive ? peso(totalExpN / alive) : '—', costPerKg: liveKg ? peso(totalExpN / liveKg) : '—',
+      byCat, perf, expCats, eHouse: s.eHouse, eCat: s.eCat, eAmt: s.eAmt, eNote: s.eNote, expMsg: s.expMsg,
+      setEHouse: (e) => this.setState({ eHouse: e.target.value }), setECat: (e) => this.setState({ eCat: e.target.value }),
+      setEAmt: (e) => this.setState({ eAmt: e.target.value }), setENote: (e) => this.setState({ eNote: e.target.value }),
+      addExpense: () => {
+        const amt = parseFloat(String(s.eAmt).replace(/,/g, ''));
+        const h = active.find((x) => 'House ' + x.id === s.eHouse);
+        if (!h || !(amt > 0)) { this.setState({ expMsg: 'Choose an active house and enter an amount.' }); return; }
+        this.setState({ expenses: s.expenses.concat([{ house: s.eHouse, batch: h.batch, cat: s.eCat, amount: amt, note: s.eNote }]), eAmt: '', eNote: '', expMsg: peso(amt) + ' ' + s.eCat + ' added to ' + s.eHouse + ' · ' + h.batch + '.' });
+      },
+      consumption: s.inventory.filter((it) => inScope(it.house)).map((it) => {
+          const uses = s.usage.filter((u) => u.type !== 'in' && u.item === it.name);
+          const total = uses.reduce((a, u) => a + u.qty, 0);
+          const days = new Set(uses.map((u) => u.date)).size;
+          const perDay = days ? total / days : 0;
+          const today = uses.filter((u) => u.date === 'Today').reduce((a, u) => a + u.qty, 0);
+          const dl = perDay ? Math.floor(it.qty / perDay) : null;
+          const unit = it.unit.split(' ')[0];
+          const pct = dl === null ? 0 : Math.max(3, Math.min(100, (dl / 14) * 100));
+          return { name: it.name, short: it.name.replace('[Brand] ', ''), barStyle: 'position:absolute;left:0;top:0;bottom:0;border-radius:6px;width:' + pct + '%;background:' + (dl !== null && dl <= 3 ? '#B3261E' : dl !== null && dl <= 7 ? '#E0A030' : '#1F5F3A'), house: it.house, stock: it.qty + ' ' + unit, today: today ? +today.toFixed(2) + ' ' + unit : '—', rate: perDay ? +perDay.toFixed(1) + ' ' + unit : '—', dl, daysLeft: dl === null ? 'No usage yet' : dl + ' days', daysStyle: 'flex:0 0 54px;font-size:13px;font-weight:700;' + (dl !== null && dl <= 3 ? 'color:#8A1F14' : dl !== null && dl <= 7 ? 'color:#9A5B00' : 'color:#1A2118') };
+        }).filter((c) => c.dl !== null).sort((a, b) => a.dl - b.dl).slice(0, 5),
+      ...(() => {
+        const colors = ['#1F5F3A', '#3E6E9E', '#E0A030', '#8A4FA0', '#B3261E', '#2B8C8C'];
+        const unitOf = (name) => ((s.inventory.find((x) => x.name === name) || { unit: '' }).unit.split(' ')[0]);
+        const uses = s.usage.filter((u) => u.type !== 'in' && inScope(u.house));
+        const allDates = [];
+        s.usage.forEach((u) => { if (u.type !== 'in' && !allDates.includes(u.date)) allDates.push(u.date); });
+        const itemNames = [...new Set(uses.map((u) => u.item))];
+        const pick = s.chartItem !== 'All' && itemNames.includes(s.chartItem) ? s.chartItem : 'All';
+        const shown = pick === 'All' ? itemNames : [pick];
+        const dates = allDates.filter((d) => uses.some((u) => u.date === d));
+        const series = shown.map((name) => ({ name, vals: dates.map((d) => uses.filter((u) => u.date === d && u.item === name).reduce((a, u) => a + u.qty, 0)) }));
+        const peak = Math.max(0.5, ...series.map((x) => Math.max(...x.vals)));
+        const top = peak >= 5 ? Math.ceil(peak * 1.2) : +(peak * 1.2).toFixed(1);
+        const xAt = (i) => dates.length > 1 ? 10 + (i * 380) / (dates.length - 1) : 200;
+        const yAt = (q) => 170 - (q / top) * 160;
+        const colorFor = (name) => colors[itemNames.indexOf(name) % colors.length];
+        const feedSeries = series.map((x) => {
+          const pts = x.vals.map((q, i) => xAt(i).toFixed(1) + ' ' + yAt(q).toFixed(1));
+          const line = 'M ' + pts.join(' L ');
+          const k = itemNames.indexOf(x.name) % colors.length;
+          return {
+            line, area: line + ' L ' + xAt(x.vals.length - 1).toFixed(1) + ' 170 L ' + xAt(0).toFixed(1) + ' 170 Z',
+            lineStyle: 'fill:none;stroke:' + colors[k] + ';stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke',
+            areaStyle: 'fill:url(#fade' + k + ');stroke:none'
+          };
+        });
+        const single = pick !== 'All';
+        const feedDays = dates.map((d, i) => ({ date: d, total: single ? +series[0].vals[i].toFixed(2) + ' ' + unitOf(pick) : '' }));
+        return {
+          feedDays, feedSeries, feedMaxLabel: String(top), feedMidLabel: String(+(top / 2).toFixed(2)),
+          chartItem: pick, chartOptions: itemNames.map((n) => ({ value: n, label: n.replace('[Brand] ', '') + ' (' + unitOf(n) + ')' })),
+          setChartItem: (e) => this.setState({ chartItem: e.target.value }),
+          chartTitle: single ? pick.replace('[Brand] ', '') + ' used per day (' + unitOf(pick) + ')' : 'Consumption per day · all items',
+          chartNote: single ? '' : 'Units differ by item (sacks, kg, L). Pick one item to see its exact daily amounts.',
+          feedLegend: shown.map((n) => ({ name: n.replace('[Brand] ', '') + ' (' + unitOf(n) + ')', swatch: 'width:14px;height:3px;border-radius:2px;background:' + colorFor(n) })),
+          feedAria: (single ? pick : 'All items') + ' used per day: ' + series.map((x) => x.name + ' ' + x.vals.join(', ')).join('; ')
+        };
+      })(),
+      feedToday: +s.usage.filter((u) => u.type !== 'in' && u.date === 'Today' && inScope(u.house) && (s.inventory.find((x) => x.name === u.item) || {}).cat === 'Feed').reduce((a, u) => a + u.qty, 0).toFixed(2) + ' sacks',
+      daysAria: 'Bar chart of days of stock left for each item with recorded usage, with markers at 3 and 7 days',
+      itemOptions: s.inventory.map((it, i) => ({ value: String(i), label: it.name + ' · ' + it.house + ' (' + it.qty + ' ' + it.unit.split(' ')[0] + ' left)' })),
+      uItem: s.uItem, uQty: s.uQty, uBy: s.uBy, usageMsg: s.usageMsg,
+      setUItem: (e) => this.setState({ uItem: e.target.value }), setUQty: (e) => this.setState({ uQty: e.target.value }), setUBy: (e) => this.setState({ uBy: e.target.value }),
+      receiveStock: () => {
+        const i = parseInt(s.uItem, 10); const it = s.inventory[i]; const q = parseFloat(s.uQty);
+        if (!it || !(q > 0)) { this.setState({ usageMsg: 'Choose an item and enter the quantity received.' }); return; }
+        this.setState({ inventory: s.inventory.map((x, j) => j === i ? { ...x, qty: +(x.qty + q).toFixed(2) } : x), usage: s.usage.concat([{ date: 'Today', item: it.name, house: it.house, qty: q, by: s.uBy, source: 'Stock in', type: 'in' }]), uQty: '', usageMsg: q + ' ' + it.unit + ' of ' + it.name + ' added to stock.' });
+      },
+      usageRows: s.usage.slice().reverse().slice(0, 10).map((u) => ({ ...u, qtyText: (u.type === 'in' ? '+' : '−') + u.qty + ((s.inventory.find((x) => x.name === u.item) || { unit: '' }).unit ? ' ' + (s.inventory.find((x) => x.name === u.item)).unit.split(' ')[0] : ''), srcStyle: 'font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;' + (u.type === 'in' ? 'background:#D9E2F2;color:#23395D' : u.source === 'Daily log' ? 'background:#E3F1E7;color:#1F5F3A' : 'background:#EEF2EC;color:#1A2118') })),
+      isInventory: v === 'inventory', locations, invRows, invShown: invRows.length,
+      invHouse: s.invHouse, invCat: s.invCat, invMsg: s.invMsg,
+      setInvHouse: (e) => this.setState({ invHouse: e.target.value }), setInvCat: (e) => this.setState({ invCat: e.target.value }),
+      showLowStock: v === 'overview' && lows.length > 0, lowCount: lows.length,
+      lowList: lows.map((x) => x.name + ' (' + x.house + ')').join(' · '),
+      goInventory: () => this.setState({ view: 'inventory', invHouse: 'All', invCat: 'All' }),
+      iName: s.iName, iCat: s.iCat, iQty: s.iQty, iUnit: s.iUnit, iMin: s.iMin, iExp: s.iExp, iHouse: s.iHouse,
+      setIName: (e) => this.setState({ iName: e.target.value }), setICat: (e) => this.setState({ iCat: e.target.value }),
+      setIQty: (e) => this.setState({ iQty: e.target.value }), setIUnit: (e) => this.setState({ iUnit: e.target.value }),
+      setIMin: (e) => this.setState({ iMin: e.target.value }), setIExp: (e) => this.setState({ iExp: e.target.value }),
+      setIHouse: (e) => this.setState({ iHouse: e.target.value }),
+      addItem: () => {
+        const q = parseFloat(s.iQty);
+        if (!s.iName.trim() || !(q >= 0)) { this.setState({ invMsg: 'Enter a brand name and a quantity.' }); return; }
+        const item = { name: s.iName.trim(), cat: s.iCat, qty: q, unit: s.iUnit.trim() || 'pcs', house: s.iHouse, min: parseFloat(s.iMin) || 0, exp: s.iExp.trim() };
+        this.setState({ inventory: s.inventory.concat([item]), iName: '', iQty: '', iUnit: '', iMin: '', iExp: '', invMsg: item.name + ' added to ' + item.house + '.' });
+      },
+      fWeight: s.fWeight, setWeight: (e) => this.setState({ fWeight: e.target.value }),
+      weightHint: (curHouse && curHouse.weight ? 'Last: ' + curHouse.weight.toFixed(2) + ' kg (Day ' + curHouse.weighedDay + ')' : 'e.g. 1.25') + (curHouse && this.refAt(curHouse.day, 'ref') ? ' · reference Day ' + curHouse.day + ': ' + this.refAt(curHouse.day, 'ref').toFixed(2) + ' kg' : ''),
+      farmWeight: farmW ? farmW.toFixed(2) + ' kg' : '—',
+      weightSub: farmW ? '≈ ' + Math.round(liveKg).toLocaleString() + ' kg live on farm' : 'No weights recorded yet',
+      wName: s.wName, wRole: s.wRole,
+      goLog: () => this.setState({ view: 'logs', logMsg: '', fHouse: sh.batch ? 'House ' + sh.id : s.fHouse }),
+      houseCount: s.houses.length, nextBatchName, fChicks: s.fChicks, houseMsg: s.houseMsg,
+      confirming: !!s.confirm, confirmText, confirmBtn: s.confirm === 'end' ? 'End batch' : 'Remove house',
+      setChicks: (e) => this.setState({ fChicks: e.target.value }),
+      startBatch: () => {
+        const n = parseInt(String(s.fChicks).replace(/,/g, ''), 10) || 0;
+        if (n <= 0) { this.setState({ houseMsg: 'Enter how many chicks were placed.' }); return; }
+        this.setState({ houses: s.houses.map((h) => h.id === sh.id ? { ...h, batch: nextBatchName, day: 1, birds: n, placed: n, weight: 0, weighedDay: 0, wlog: [] } : h), nextBatch: s.nextBatch + 1, confirm: null, houseMsg: nextBatchName + ' started in House ' + sh.id + ' with ' + n.toLocaleString() + ' chicks.' });
+      },
+      addHouse: () => {
+        const id = s.houses.reduce((m, h) => Math.max(m, h.id), 0) + 1;
+        this.setState({ houses: s.houses.concat([{ id, batch: null, day: 0, birds: 0, placed: 0, weight: 0, weighedDay: 0, goal: 2.2 }]), selected: id, confirm: null, houseMsg: 'House ' + id + ' added. Start a batch when it is ready.' });
+      },
+      askEndBatch: () => this.setState({ confirm: 'end', houseMsg: '' }),
+      askRemoveHouse: () => this.setState({ confirm: 'house', houseMsg: '' }),
+      cancelConfirm: () => this.setState({ confirm: null }),
+      doConfirm: () => {
+        const name = 'House ' + sh.id;
+        if (s.confirm === 'end') {
+          this.setState({ houses: s.houses.map((h) => h.id === sh.id ? { ...h, batch: null, day: 0, birds: 0, placed: 0, weight: 0, weighedDay: 0, wlog: [] } : h), logs: s.logs.filter((l) => l.house !== name), confirm: null, houseMsg: sh.batch + ' ended. ' + name + ' is now empty.' });
+        } else {
+          const rest = s.houses.filter((h) => h.id !== sh.id);
+          const moved = s.inventory.filter((it) => it.house === name).length;
+          this.setState({ houses: rest, selected: rest.length ? rest[0].id : 0, logs: s.logs.filter((l) => l.house !== name), inventory: s.inventory.map((it) => it.house === name ? { ...it, house: 'Storage (shared)' } : it), invHouse: 'All', iHouse: 'Storage (shared)', confirm: null, houseMsg: name + ' removed.' + (moved ? ' ' + moved + ' inventory item' + (moved > 1 ? 's' : '') + ' moved to shared storage.' : '') });
+        }
+      },
+      saveLog: () => this.saveLog(),
+      setHouse: (e) => this.setState({ fHouse: e.target.value, lines: [{ item: '', qty: '' }], logMsg: '' }), setBy: (e) => this.setState({ fBy: e.target.value }),
+      setWater: (e) => this.setState({ fWater: e.target.value }),
+      setDeaths: (e) => this.setState({ fDeaths: e.target.value }), setTemp: (e) => this.setState({ fTemp: e.target.value }),
+      setWName: (e) => this.setState({ wName: e.target.value }), setWRole: (e) => this.setState({ wRole: e.target.value }),
+      addWorker: () => { if (!s.wName.trim()) return; this.setState({ workers: s.workers.concat([{ name: s.wName.trim(), role: s.wRole }]), wName: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
